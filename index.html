@@ -219,7 +219,7 @@ ol.ev{list-style:none;margin:0;padding:0}
 .a h3{margin:0;font-size:17px;font-weight:600;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px}
 .m{display:contents}
 .v{grid-area:v;font-size:14px;line-height:1.3;color:var(--fg2);overflow-wrap:anywhere}
-.gn{grid-area:g}
+.gn{grid-area:g;display:flex;flex-wrap:wrap;gap:6px}
 .gt{--tagc:var(--gc,var(--text-3));display:inline-flex;align-items:center;min-height:22px;padding:1px 9px 0;border:1px solid var(--tagc);border-radius:99px;color:var(--tagc);font:500 12.5px/1 var(--sans);white-space:nowrap}
 @media(hover:hover){.r:hover .gt{--tagc:#000}}
 .p{grid-area:p;text-align:end;font:600 14.5px/1.3 var(--sans);color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -231,6 +231,9 @@ ol.ev{list-style:none;margin:0;padding:0}
 .bd.new{padding-inline:0;border:0;color:var(--sig)}
 .bd.new::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sig)}
 .bd.deal,.bd.back{color:var(--sig);border-color:var(--sig)}
+/* Mærkerne står samlet, og prisen aldrig imellem dem: samme højde som genren */
+.gn .bd,.tile .tp .bd{min-height:22px;padding:1px 9px 0;font-weight:500;font-size:12.5px}
+.bd.deal{background:var(--signal);border-color:var(--signal);color:#000} /* udfyldt: ellers ligner det en genre */
 .bd.out{position:relative;background:none;color:var(--fg);border-color:var(--fg);gap:4px}
 .bd.out::after{content:"";position:absolute;inset:-12px -4px} /* større trykflade end mærket selv */
 .bd.out .us{color:var(--fg3)}
@@ -641,6 +644,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  .tile .tv{margin-inline:10px}
  .tile .tp{margin-left:10px;margin-right:44px}
  .tile .tp .gt{display:none}
+ .tile .tp{gap:6px}.tile .tp .bd{padding-inline:7px;font-size:12px}
  /* Ulige antal: dagens sidste kort fylder rækken ud */
  .day .tile:last-child:nth-child(odd){grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:6px 0;min-height:136px;padding:0}
  .day .tile:last-child:nth-child(odd) .hero{grid-area:1/1/4/2;min-height:0;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
@@ -2311,7 +2315,7 @@ let D=[
 "price_max": 1495,
 "price_text": "255 - 1.495 kr. inkl. serviceomkostninger",
 "genre": "klassisk",
-"sold_out": true,
+"sold_out": false,
 "url": "https://www.kglteater.dk/koncert/2627/nytaarskoncert-i-operaen-2026/",
 "id": "c66fd37fe9",
 "q": "Nytårskoncert i Operaen 2026",
@@ -2324,7 +2328,8 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://www.kglteater.dk/media/qlmn11m0/nyta-rskoncert_16-9.jpg?width=1200&height=630&format=webp&v=1dd24c9829ce650",
-"th": null
+"th": null,
+"back": "2026-12-26"
 },
 {
 "artist": "Hangaren New Year's Eve",
@@ -40528,7 +40533,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="26. december 2026 kl. 22:35";
+const SNAP="26. december 2026 kl. 23:02";
 const START="2026-12-26",END="2027-12-26";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40551,7 +40556,7 @@ function tael(navn,side){
  i.src=`https://${GC}.goatcounter.com/count?p=${encodeURIComponent(navn)}${side?'':'&e=true'}&rnd=${Math.random().toString(36).slice(2)}`;
 }
 tael(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?'/app':'/browser',true);
-const ptxt=e=>free(e)?'Gratis':e.price_min!=null?(e.price_max&&e.price_max>e.price_min?'fra '+kr(e.price_min):kr(e.price_min)):e.sold_out?'Udsolgt':'Pris kan ikke hentes';
+const ptxt=e=>free(e)?'Gratis':e.price_min!=null?(e.price_max&&e.price_max>e.price_min?'fra '+kr(e.price_min):kr(e.price_min)):e.sold_out?'Udsolgt':'Se pris hos stedet';
 const pnote=e=>{const n=free(e)||e.price_text===ptxt(e)?'':priceNote(e.price_text,e.price_min);return n?`<small>${esc(n)}</small>`:''};
 const longd=s=>{const d=pd(s);return WD[d.getDay()]+' '+d.getDate()+'. '+MO[d.getMonth()]};
 // "I dag" regnes i København, uanset enhedens tidszone
@@ -40845,7 +40850,9 @@ function acts(e){
 const outBtn=e=>e.sold_out?`<button class="bd out" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog" aria-label="Udsolgt. Gensalg til ${esc(e.artist)}">${e.price_min!=null?'<span class="us">Udsolgt</span>':''}<span class="fbt">Gensalg</span></button>`:'';
 // Var udsolgt og har fået billetter igen inden for den sidste uge (mark_back i run.py)
 const backB=e=>e.back?'<span class="bd back">Billetter igen</span>':'';
-const badges=e=>(NEW.has(e.id)?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':'')+(e.deal?'<span class="bd deal">God pris</span>':'')+backB(e)+outBtn(e);
+const dealB=e=>e.deal?'<span class="bd deal">God pris</span>':'';
+// I listen står God pris ved genren (row), på koncertsiden sammen med resten
+const badges=(e,list)=>(NEW.has(e.id)?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':'')+(list?'':dealB(e))+backB(e)+outBtn(e);
 const gattr=(g,e)=>`data-id="${esc(e.id)}" data-ids="${esc(g.events.map(x=>x.id).join(' '))}"`;
 // Registerrække: TID · KUNSTNER · SPILLESTED · GENRE · PRIS + handlinger. På smalle skærme to linjer.
 // grouped: under en dagsoverskrift viser venstre kolonne klokkeslæt i stedet for dato.
@@ -40865,8 +40872,8 @@ function row(e,grouped,g){
   :`<div class="dt" title="${esc(longd(e.date))}"><b>${d.getDate()} ${MO[d.getMonth()].slice(0,3)}</b>${WD[d.getDay()].slice(0,3)}${e.time?' '+esc(e.time):''}</div>`;
  const ds=dates(g,e);
  return `<li class="r${e.sold_out?' out':''}${past(e)?' past':''}" ${gattr(g,e)} data-gr="${grouped===true?g.events[0].date:grouped||''}">${dt}`+
-  `<div class="a"><h3><button class="an" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${esc(e.artist)}</button>${badges(e)}</h3></div>`+
-  `<div class="m"><div class="v">${esc(e.venue)}</div>${gtag(e.genre)?`<div class="gn">${gtag(e.genre)}</div>`:''}<div class="p ${pr}"><span class="pv">${esc(ptxt(e))}</span>${det}</div></div>`+
+  `<div class="a"><h3><button class="an" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${esc(e.artist)}</button>${badges(e,1)}</h3></div>`+
+  `<div class="m"><div class="v">${esc(e.venue)}</div>${gtag(e.genre)||e.deal?`<div class="gn">${gtag(e.genre)}${dealB(e)}</div>`:''}<div class="p ${pr}"><span class="pv">${esc(ptxt(e))}</span>${det}</div></div>`+
   acts(e)+(ds?`<div class="dsw">${ds}</div>`:'')+`</li>`;
 }
 // Billeder, der ikke kan hentes, skjules, så plakaten bagved kommer frem. Hentede toner ind (.ok)
@@ -40911,7 +40918,7 @@ function tile(g,e,day){
  return `<li class="tile${e.sold_out?' out':''}${past(e)?' past':''}" ${gattr(g,e)}>${hero(e)}${day===e.date?(e.time?`<span class="tdate">${esc(e.time)}</span>`:''):`<span class="tdate">${d.getDate()}. ${MO[d.getMonth()].slice(0,3)} <small>${WD[d.getDay()].slice(0,3)}${e.time?' '+esc(e.time):''}</small></span>`}`+
   `<button class="btn fav" type="button" data-fav="${esc(e.id)}" aria-pressed="${favs.has(e.id)}" aria-label="Favorit: ${n}">${HEART}</button>`+
   `<h3><button type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${n}</button></h3><p class="tv">${esc(vb(e))}${more?` · <span class="nw">+${more} ${more===1?'dato':'datoer'}</span>`:''}</p>`+
-  `<p class="tp ${e.price_min==null?'unk':''}">${gtag(e.genre)}<span>${esc(ptxt(e))}</span>${e.deal&&!st.deals?'<span class="bd deal">God pris</span>':''}${backB(e)}${outBtn(e)}</p>`+
+  `<p class="tp ${e.price_min==null?'unk':''}"><span>${esc(ptxt(e))}</span>${gtag(e.genre)}${st.deals?'':dealB(e)}${backB(e)}${outBtn(e)}</p>`+
   `<button class="btn mo" type="button" data-more="${esc(e.id)}" aria-haspopup="menu" aria-expanded="false" aria-controls="km" aria-label="Flere valg for ${n}">${MORE}</button></li>`;
 }
 // Forsidens hovednavn: billede og navnet som plakat
