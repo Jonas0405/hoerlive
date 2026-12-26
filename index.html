@@ -180,7 +180,7 @@ input[type=search]:focus~.kh,input[type=search]:not(:placeholder-shown)~.kh{opac
 .srt button{min-height:44px;padding:0 10px;border:0;background:none;color:var(--text-3);font:500 14px/1 var(--sans)}
 @media(hover:hover){.srt button:hover{color:var(--text)}}
 .srt button[aria-pressed=true]{color:var(--text);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-.cnt .count{margin-right:auto}
+.cn{margin-right:auto}
 /* Liste eller billeder */
 .lay{display:flex;flex:none;padding-left:1px}
 .lay[hidden]{display:none}
@@ -189,7 +189,7 @@ input[type=search]:focus~.kh,input[type=search]:not(:placeholder-shown)~.kh{opac
 .lay button:focus-visible{outline-offset:-4px}
 .lay button[aria-pressed=true]{background:var(--inv);border-color:var(--inv);color:var(--on-inv)}
 /* Telefon: én linje, når der er plads; en lang tekst får sin egen linje */
-@media(max-width:600px){.cnt{flex-wrap:wrap;column-gap:8px}.cnt .count{flex:1 0 auto;max-width:100%;margin:0}.srt{margin-left:-10px}.lay{margin-left:auto}}
+@media(max-width:600px){.cnt{flex-wrap:wrap;column-gap:8px}.cn{flex:1 0 auto;max-width:100%;margin:0}.srt{margin-left:-10px}.lay{margin-left:auto}}
 
 /* Register */
 main{padding-bottom:56px;container:list/inline-size}
@@ -230,8 +230,21 @@ ol.ev{list-style:none;margin:0;padding:0}
 .bd{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 2px;border:1px solid;border-radius:99px;font:600 12px/1 var(--sans);white-space:nowrap}
 .bd.new{padding-inline:0;border:0;color:var(--sig)}
 .bd.new::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sig)}
-.bd.deal{color:var(--sig);border-color:var(--sig)}
-.bd.out{color:var(--fg3);border-color:var(--ln)}
+.bd.deal,.bd.back{color:var(--sig);border-color:var(--sig)}
+.bd.out{position:relative;background:none;color:var(--fg);border-color:var(--fg);gap:4px}
+.bd.out::after{content:"";position:absolute;inset:-12px -4px} /* større trykflade end mærket selv */
+.bd.out .us{color:var(--fg3)}
+.bd.out .us::after{content:" ·"}
+.bd.out:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@media(hover:hover){.tile .bd.out:hover{background:var(--inv);color:var(--on-inv);border-color:var(--inv)}.tile .bd.out:hover .us{color:inherit}}
+/* Genvejen til alle udsolgte er en stille linje: under antallet i listerne og nederst på forsiden */
+.udsgl{position:relative;display:block;padding:0;border:0;background:none;color:var(--text-2);font:500 13px/1.4 var(--sans);text-align:start;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.udsgl[hidden]{display:none}
+.udsgl::after{content:"";position:absolute;inset:-4px -8px -10px}
+.udsgl.uh{margin:22px 8px 0;font-size:14px}
+.udsgl.uh::after{inset:-12px -8px}
+@media(hover:hover){.udsgl:hover{color:var(--text)}}
+.sn{margin:14px 0 18px;font:400 14px/1.45 var(--sans);color:var(--text-2)}
 .x{grid-area:x;display:flex;justify-content:flex-end;align-items:center}
 .r.past,.tile.past{opacity:.5}
 @media(hover:hover){.r.past:hover,.tile.past:hover{opacity:1}}
@@ -340,6 +353,7 @@ body.cpo{overflow:hidden}
 .cpa .fav[aria-pressed=true]{background:var(--inv);color:var(--on-inv)}
 .cpage .ds{margin-top:18px}
 /* Udsolgt: vejene til en billet */
+.cpback{margin:12px 0 0;font:400 14px/1.45 var(--sans);color:var(--text-2)}
 .cpf{margin:18px 0 0;padding:18px;border:1px solid var(--rule)}
 .cpf h3{margin:0 0 14px;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
 .cpf p{margin:14px 0 0;font-size:14px;line-height:1.45;color:var(--text-2)}
@@ -475,9 +489,9 @@ body.lpo .foot{padding-bottom:calc(var(--lph,0px) + 28px)}
 .tile .tdate{position:absolute;left:0;top:0;z-index:1;padding:6px 9px 5px;background:var(--bg);font:700 14px/1 var(--sans)}
 .tile .tdate small{font-size:12px;font-weight:500;color:var(--text-3)}
 .tile h3{margin:4px 12px 0;font-size:18px;font-weight:700;line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
-h3 button[data-open]{all:unset;cursor:pointer;overflow-wrap:anywhere}
+h3 button[data-open]:not(.bd){all:unset;cursor:pointer;overflow-wrap:anywhere}
 /* Lange festivalnavne afkortes i oversigterne (på selve knappen: på h3 har det ingen virkning); hele navnet står på koncertsiden */
-.tile h3 button[data-open],.a h3 button[data-open]{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tile h3 button[data-open],.a h3 button[data-open]:not(.bd){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .tile .fav{position:absolute;right:0;top:0;z-index:1;border:0;background:var(--bg)}
 .tile .mo{position:absolute;right:0;bottom:0;border:0;background:none}
@@ -563,14 +577,20 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
 @media(hover:hover){.allb:hover small{color:var(--on-inv)}}
 .allb:focus-visible{outline-offset:-3px}
 /* I sektionen God pris siger mærket ikke noget nyt */
-.sec[aria-labelledby=h-deals] .bd.deal,.sec[aria-labelledby=h-sold] .bd.out{display:none}
+.sec[aria-labelledby=h-deals] .bd.deal,.sec[aria-labelledby=h-back] .bd.back,#list.sold .bd.out .us{display:none}
 /* Her er pointen, at der stadig er en vej: navnene streges ikke ud */
-:is(.sec[aria-labelledby=h-sold],#list.sold) .out :is(.an,h3){text-decoration:none;color:var(--text)}
+#list.sold .out :is(.an,h3){text-decoration:none;color:var(--text)}
 /* Footer */
 /* Plads under teksten, så den faste Til toppen-knap (48px + 16px luft) aldrig dækker stregen eller teksten */
 .foot{border-top:1px solid var(--rule);padding-block:16px calc(96px + env(safe-area-inset-bottom));font:500 12.5px/1.5 var(--sans);color:var(--text-3)}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px}
 
+/* Brede rækker har allerede knappen Gensalg: her er mærket kun et mærke */
+@container list (min-width:1080px){
+ .r .bd.out{border-color:var(--ln)}
+ .r .bd.out .us::after{content:none}
+ .r .bd.out .fbt,.r .bd.out:not(:has(.us)),#list.sold .r .bd.out{display:none}
+}
 /* Mellembred og smal: hver koncert på to linjer (tid + kunstner; sted · genre · pris), ingen vandret scroll */
 @container list (max-width:1079px){
  .colh{display:none}
@@ -610,6 +630,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  .more-btn{padding:0 14px}
  .dnum{font-size:38px}
  .dh,.allb{padding-inline:0}
+ .udsgl.uh{margin-inline:0}
  .dh{padding-block:13px 11px}
  .sec{margin-top:40px}
  input[type=search]{padding-right:12px}
@@ -691,7 +712,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
    <div class="pf"><label class="chk" for="rem"><input type="checkbox" id="rem">Husk til næste gang</label><button class="reset" id="rs" type="button">Ryd</button><button class="btn go" id="pgo" type="button"></button></div>
   </section>
   <div class="act" id="act" role="group" aria-label="Aktive filtre" hidden></div>
-  <div class="cnt"><p class="count" id="count" aria-live="polite"></p><div class="srt" id="srt" role="group" aria-label="Sortér" hidden><button type="button" data-sort="d"></button><button type="button" data-sort="p">Pris</button></div><div class="lay" id="lay" role="group" aria-label="Vis som" hidden><button type="button" data-lay="list" aria-label="Liste" title="Liste"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button type="button" data-lay="tiles" aria-label="Billeder" title="Billeder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></button></div></div>
+  <div class="cnt" id="cnt"><div class="cn"><p class="count" id="count" aria-live="polite"></p><button class="udsgl" id="udsgl" type="button" hidden></button></div><div class="srt" id="srt" role="group" aria-label="Sortér" hidden><button type="button" data-sort="d"></button><button type="button" data-sort="p">Pris</button></div><div class="lay" id="lay" role="group" aria-label="Vis som" hidden><button type="button" data-lay="list" aria-label="Liste" title="Liste"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button type="button" data-lay="tiles" aria-label="Billeder" title="Billeder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></button></div></div>
   <div class="shr" id="shr" hidden></div>
   <div class="share" id="share" hidden></div>
  </div>
@@ -808,6 +829,8 @@ function favHash(ids) { return '#fav=' + [...ids].sort().join(','); }
 
 // Udsolgt: vejene til en billet, bedste først. TicketSwap og Ticketmaster er søgelinks; vi ved ikke, om der er billetter.
 // Ticketmaster kun hos steder, der sælger dér. Viagogo, StubHub o.l. er bevidst ikke med (overpris og usikre handler).
+// Billetlugens eget gensalg (Resale) ligger på koncertens side dér: billetten udstedes på ny og koster højst den oprindelige pris.
+const LG_BL_HOSTS = ['kbhallen.dk'];
 const LG_TM_HOSTS = ['ticketmaster.dk', 'royalarena.dk', 'ab-b.dk'];
 function ticketLinks(e) {
   if (!e.sold_out) return [];
@@ -815,6 +838,7 @@ function ticketLinks(e) {
   const m = /^https?:\/\/(?:www\.)?([^/?#:]+)/i.exec(e.url || ''), host = m ? m[1].toLowerCase() : '';
   const atTm = host === 'ticketmaster.dk';
   const out = [{ k: 'ticketswap', label: 'Søg på TicketSwap', url: 'https://www.ticketswap.dk/search?query=' + q }];
+  if (LG_BL_HOSTS.includes(host)) out.unshift({ k: 'billetlugen', label: 'Billetlugen Resale', url: 'https://www.billetlugen.dk/search/?searchterm=' + q });
   if (LG_TM_HOSTS.includes(host)) out.push({ k: 'ticketmaster', label: atTm ? 'Se på Ticketmaster' : 'Søg på Ticketmaster', url: atTm ? e.url : 'https://www.ticketmaster.dk/search?q=' + q });
   if (m && !atTm) out.push({ k: 'sted', label: e.waitlist ? 'Venteliste hos ' + lgBase(e) : 'Se hos spillestedet', url: e.url });
   return out;
@@ -1160,12 +1184,9 @@ function pickSections(events, today, taste, newIdSet, now) {
   const wk = vis.filter((e) => e.date > today && e.date <= wEnd);
   const dl = vis.filter((e) => e.deal);
   const fr = newIdSet && newIdSet.size ? vis.filter((e) => newIdSet.has(e.id)) : [];
-  // Udsolgt: kun kunstnere uden en eneste ledig dato; ellers er en anden dato den nemme vej
-  const so = vis.filter((e) => e.sold_out && demand.get(groupRepeats([e])[0].key).every((x) => x.sold_out));
-  const gone = (e) => e.date > today || notStarted(e);
   const tonight = pick(tn, 3, 0, (e) => notStarted(e) && !e.sold_out);
   return {
-    tonight, week: pick(wk, 9, MAX_PER_GENRE_WEEK), deals: pick(dl, 5), fresh: fr.length ? pick(fr, 5) : null, sold: pick(so, 5, 0, gone),
+    tonight, week: pick(wk, 9, MAX_PER_GENRE_WEEK), deals: pick(dl, 5), fresh: fr.length ? pick(fr, 5) : null,
     all: { total: vis.length }, hidden: events.filter((e) => e.date >= today).length - vis.length,
   };
 }
@@ -1197,54 +1218,6 @@ if (typeof module !== 'undefined') module.exports = { ticketLinks, upcoming, wee
 
 {
 let D=[
-{
-"artist": "Østerbro Jazzklub: Creole Catz",
-"venue": "Kildevæld Kulturcenter",
-"date": "2026-12-26",
-"time": "15:30",
-"price_min": 125,
-"price_max": 175,
-"price_text": "Gæster 175 kr. Medlem 125 kr.",
-"genre": "jazz",
-"sold_out": false,
-"url": "https://brugbyen.kk.dk/det-sker/oesterbro-jazzklub-creole-catz",
-"id": "d71c67fbe8",
-"q": "Østerbro Jazzklub: Creole Catz",
-"listeners": null,
-"fans": null,
-"pic": null,
-"deal": false,
-"spotify_id": null,
-"deezer_id": null,
-"area": "Østerbro",
-"seen": "2026-12-01",
-"img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Untitled%2520design_4.png.avif?itok=rQb76rS2",
-"th": null
-},
-{
-"artist": "Pil",
-"venue": "DR Koncerthuset – Koncertsalen",
-"date": "2026-12-26",
-"time": "16:00",
-"price_min": null,
-"price_max": null,
-"price_text": null,
-"genre": "pop",
-"sold_out": false,
-"url": "https://www.drkoncerthuset.dk/kalender/2026/pil/pil-ekstrakoncert-2/",
-"id": "db5a356895",
-"q": "Pil",
-"listeners": 10493,
-"fans": 10493,
-"pic": "https://cdn-images.dzcdn.net/images/artist/22eacf36dc73224767a87a8c1781ea59/250x250-000000-80-0-0.jpg",
-"deal": false,
-"spotify_id": null,
-"deezer_id": 802612,
-"area": "Amager",
-"seen": "2026-12-01",
-"img": "https://www.drkoncerthuset.dk/media/5elobeq5/event_33106.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
-},
 {
 "artist": "Den Tid På Året vol: 1",
 "venue": "Amager Bio",
@@ -4076,7 +4049,7 @@ let D=[
 "time": "18:00",
 "price_min": 80,
 "price_max": 80,
-"price_text": "80DKK (NOTAFLOK)",
+"price_text": "80DKK (NOTAFLOF)",
 "genre": "rock",
 "sold_out": false,
 "url": "https://www.ungdomshuset.dk/kalender/6837794347322216485",
@@ -40579,7 +40552,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="26. december 2026 kl. 04:11";
+const SNAP="26. december 2026 kl. 22:12";
 const START="2026-12-26",END="2027-12-26";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40889,10 +40862,14 @@ function acts(e){
   // Uden afspiller: pladsen holdes tom i listen, så knapperne flugter fra række til række
   (canPlay(e)?`<button class="btn" type="button" data-lyt="${esc(e.id)}" aria-controls="lp" aria-label="Lyt til ${n}">${PLAY}<span class="lt">Lyt</span></button>`:`<span class="btn nl" data-lyt="" aria-hidden="true">${PLAY}<span class="lt">Lyt</span></span>`)+
   // Udsolgt: koncertsiden samler vejene til en billet (gensalg, venteliste)
-  (e.sold_out?`<button class="btn tix" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog" aria-label="Find billet til ${n}">Find billet</button>`:/^https?:\/\//i.test(e.url||'')?`<a class="btn tix" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Billetter til ${n}">Billetter${ARR}</a>`:'')+
+  (e.sold_out?`<button class="btn tix" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog" aria-label="Gensalg til ${n}">Gensalg</button>`:/^https?:\/\//i.test(e.url||'')?`<a class="btn tix" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Billetter til ${n}">Billetter${ARR}</a>`:'')+
   `<button class="btn mo" type="button" data-more="${esc(e.id)}" aria-haspopup="menu" aria-expanded="false" aria-controls="km" aria-label="Flere valg for ${n}">${MORE}</button></div>`;
 }
-const badges=e=>(NEW.has(e.id)?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':'')+(e.deal?'<span class="bd deal">God pris</span>':'')+(e.sold_out&&e.price_min!=null?'<span class="bd out">Udsolgt</span>':'');
+// Udsolgt: mærket er vejen videre og åbner koncerten, hvor gensalg og venteliste står. Uden pris står "Udsolgt" allerede i prisfeltet
+const outBtn=e=>e.sold_out?`<button class="bd out" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog" aria-label="Udsolgt. Gensalg til ${esc(e.artist)}">${e.price_min!=null?'<span class="us">Udsolgt</span>':''}<span class="fbt">Gensalg</span></button>`:'';
+// Var udsolgt og har fået billetter igen inden for den sidste uge (mark_back i run.py)
+const backB=e=>e.back?'<span class="bd back">Billetter igen</span>':'';
+const badges=e=>(NEW.has(e.id)?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':'')+(e.deal?'<span class="bd deal">God pris</span>':'')+backB(e)+outBtn(e);
 const gattr=(g,e)=>`data-id="${esc(e.id)}" data-ids="${esc(g.events.map(x=>x.id).join(' '))}"`;
 // Registerrække: TID · KUNSTNER · SPILLESTED · GENRE · PRIS + handlinger. På smalle skærme to linjer.
 // grouped: under en dagsoverskrift viser venstre kolonne klokkeslæt i stedet for dato.
@@ -40958,7 +40935,7 @@ function tile(g,e,day){
  return `<li class="tile${e.sold_out?' out':''}${past(e)?' past':''}" ${gattr(g,e)}>${hero(e)}${day===e.date?(e.time?`<span class="tdate">${esc(e.time)}</span>`:''):`<span class="tdate">${d.getDate()}. ${MO[d.getMonth()].slice(0,3)} <small>${WD[d.getDay()].slice(0,3)}${e.time?' '+esc(e.time):''}</small></span>`}`+
   `<button class="btn fav" type="button" data-fav="${esc(e.id)}" aria-pressed="${favs.has(e.id)}" aria-label="Favorit: ${n}">${HEART}</button>`+
   `<h3><button type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${n}</button></h3><p class="tv">${esc(vb(e))}${more?` · <span class="nw">+${more} ${more===1?'dato':'datoer'}</span>`:''}</p>`+
-  `<p class="tp ${e.price_min==null?'unk':''}">${gtag(e.genre)}<span>${esc(ptxt(e))}</span>${e.deal&&!st.deals?'<span class="bd deal">God pris</span>':''}${e.sold_out&&e.price_min!=null?'<span class="bd out">Udsolgt</span>':''}</p>`+
+  `<p class="tp ${e.price_min==null?'unk':''}">${gtag(e.genre)}<span>${esc(ptxt(e))}</span>${e.deal&&!st.deals?'<span class="bd deal">God pris</span>':''}${backB(e)}${outBtn(e)}</p>`+
   `<button class="btn mo" type="button" data-more="${esc(e.id)}" aria-haspopup="menu" aria-expanded="false" aria-controls="km" aria-label="Flere valg for ${n}">${MORE}</button></li>`;
 }
 // Forsidens hovednavn: billede og navnet som plakat
@@ -40973,7 +40950,9 @@ function card(g,e){
 const best=g=>g.events.reduce((a,b)=>score(b,null)>score(a,null)?b:a);
 const isHome=()=>shown()==='home'&&!shared;
 const allLink=n=>`<div class="allp"><button class="allb" type="button" data-see="all"><u>Hele programmet</u><small>${n} koncerter efter dato</small></button></div>`;
-function drawHome(P,S){
+// Genvejen til de udsolgte. Tallet er det, listen viser bagefter: på forsiden hele programmet, ellers den fane, man står i
+const soldTxt=n=>`${n} ${n===1?'udsolgt':'udsolgte'} · Gensalg`;
+function drawHome(P,S,sold){
  $('count').innerHTML='';
  const see=(k,n,what)=>n?`<button class="see" type="button" data-see="${k}">Se alle (${n})<span class="sr"> ${what}</span></button>`:'';
  const sec=(k,title,sub,body,n,what)=>`<section class="sec" aria-labelledby="h-${k}"><div class="sech"><h2 id="h-${k}">${title}${sub?`<small>${sub}</small>`:''}</h2>${see(k,n,what)}</div>${body}</section>`;
@@ -40994,13 +40973,16 @@ function drawHome(P,S){
  const mine=D.filter(e=>favs.has(e.id)),near=mine.filter(e=>e.date<=iso(add(pd(TODAY),14))).slice(0,4);
  if(near.length&&!filterCount(st))h+=sec('favs','Dine koncerter','De næste to uger',asTiles()?tiles(near.map(e=>({events:[e]})),best):`<ol class="ev">${near.map(e=>row(e)).join('')}</ol>`,mine.length,'favoritter');
  if(week.length)h+=sec('week','Denne uge','',rows(byWhen(week)),S.week.total,'koncerter de næste 7 dage');
+ // Sjælden og hurtigt væk: vises kun, når der er nogen. Hver dato for sig, for det er den, der er blevet ledig
+ const back=P.filter(e=>e.back&&!past(e)).slice(0,8);
+ if(back.length)h+=sec('back','Billetter igen','Var udsolgt, men er kommet til salg igen',asTiles()?tiles(back.map(e=>({events:[e]})),best):`<ol class="ev">${back.map(e=>row(e)).join('')}</ol>`,0);
  if(S.deals.items.length)h+=sec('deals','God pris','Kendte navne til lav pris',rows(byWhen(asTiles()?S.deals.items.slice(0,4):S.deals.items)),S.deals.total,'koncerter til god pris');
- if(S.sold.items.length)h+=sec('sold','Udsolgt? Prøv gensalg','Populære koncerter, hvor du måske stadig kan finde en billet',rows(byWhen(asTiles()?S.sold.items.slice(0,4):S.sold.items)),S.sold.total,'udsolgte koncerter');
  if(!h&&!P.length){$('list').innerHTML=emptyHtml();return}
  h+=allLink(S.all.total);
+ if(sold)h+=`<button class="udsgl uh" type="button" data-see="sold">${soldTxt(sold)}</button>`;
  $('list').innerHTML=h;
  // Skiftet mellem liste og billeder står ved den første liste, det gælder for
- const hd=$('list').querySelector('[aria-labelledby=h-favs] .sech,[aria-labelledby=h-week] .sech,[aria-labelledby=h-deals] .sech,[aria-labelledby=h-sold] .sech');if(hd)hd.append($('lay'));else $('lay').hidden=true;
+ const hd=$('list').querySelector('[aria-labelledby=h-favs] .sech,[aria-labelledby=h-week] .sech,[aria-labelledby=h-back] .sech,[aria-labelledby=h-deals] .sech');if(hd)hd.append($('lay'));else $('lay').hidden=true;
 }
 // Kolonneoverskrift og dagsoverskrift med stort dagstal
 const colh=t=>`<div class="colh" aria-hidden="true"><span>${t}</span><span>Kunstner</span><span>Spillested</span><span>Genre</span><span>Pris</span></div>`;
@@ -41019,14 +41001,16 @@ function emptyHtml(){
 function draw(){drawList();cpSync()}
 function drawList(){
  closeKm(false);cal();shareUi();GBY.clear();
- const cnt=$('count').parentNode;cnt.append($('lay'));cnt.hidden=isHome();
+ const cnt=$('cnt');cnt.append($('lay'));cnt.hidden=isHome();
  const F={...st,...viewFlags('all'),day:'',month:''}; // filtrene uden fane og dato: grundlaget for Udvalgte
  const P=D.filter(e=>matches(e,F,TODAY,favs));
  const S=pickSections(P,TODAY,{genres:st.genres,noKids:false,noChurch:false,noOther:false},null,cphClock(new Date()));
  let r=D.filter(e=>matches(e,st,TODAY,view()));
  $('list').classList.toggle('sold',st.onlySold);
+ const sold=st.hideSold||st.onlySold||st.favs||shared||st.q.trim()?0:(isHome()?P:r).filter(e=>e.sold_out&&!e.other_open).length;
+ $('udsgl').hidden=isHome()||!sold;$('udsgl').textContent=soldTxt(sold);
  syncTabs();syncFilters(r.length);syncSort(!isHome()&&r.length>1);syncLay(isHome()?P.length>0:r.length>0);
- if(isHome()){drawHome(P,S);return}
+ if(isHome()){drawHome(P,S,sold);return}
  if(sort==='p')r=[...r].sort((a,b)=>(a.price_min??1e9)-(b.price_min??1e9)||a.date.localeCompare(b.date));
  $('count').innerHTML=shared||st.favs&&!r.length?'':st.favs&&!shared?`<b>${r.length}</b> ${r.length===1?'favorit':'favoritter'}`:(st.ann?`<b>${r.length}</b> ${r.length===1?'ny koncert':'nye koncerter'}`:r.length===D.length?`<b>${D.length}</b> koncerter`:`<b>${r.length}</b> af ${D.length} koncerter`)+(st.time==='week'?' de næste 7 dage':'');
  if(!r.length){$('list').innerHTML=emptyHtml();return}
@@ -41039,7 +41023,7 @@ function drawList(){
  const body=(xs,day)=>T?tiles(xs,firstOpen,day):`<ol class="ev">${xs.map(g=>row(firstOpen(g),day||false,g)).join('')}</ol>`;
  const text=(s,n)=>`<h2 class="dh"><span class="dtx">${s}</span>${n?dc(n):''}</h2>`;
  const day=(head,b)=>`<section class="day">${head}${b}</section>`;
- let h=T?'':colh(sort==='p'||st.ann?'Dato':'Tid');
+ let h=(st.onlySold?'<p class="sn">Alle datoer er udsolgt. Tryk på en koncert for gensalg og venteliste.</p>':'')+(T?'':colh(sort==='p'||st.ann?'Dato':'Tid'));
  if(sort==='p')h+=day(text('Billigste først'),body(gs));
  else if(st.ann){
   // Nyt deles efter, hvornår koncerten dukkede op
@@ -41103,6 +41087,11 @@ function seeAll(k){
  const c0=$('count');c0.tabIndex=-1;(k==='tomorrow'?c0:curTab()).focus({preventScroll:true});
 }
 
+// I Alle er listen en visning med eget link (#v=sold); i de andre faner er den et filter, så man bliver, hvor man er
+$('udsgl').addEventListener('click',()=>{
+ if(hv==='all'){seeAll('sold');return}
+ tael('fane-sold');st.onlySold=true;draw();toResults();$('act').querySelector('[data-f=onlySold]')?.focus({preventScroll:true});
+});
 $('lpa').addEventListener('click',ev=>{if(ev.target.closest('[data-find]')&&lpId)openCp(lpId,liOf(lpId))});
 // Lyt-panel: iframen oprettes først ved klik, så siden ikke kontakter Spotify før
 const BYID=new Map(D.map(e=>[e.id,e]));
@@ -41128,7 +41117,7 @@ function openLp(e){
   // Ingen afspiller: siden bliver, hvor den er; Spotify-søgningen er kun et lille sekundært link (ny fane)
   else lpb.innerHTML=`<div class="lpf">Ingen afspiller fundet for denne kunstner<a class="lps" href="${esc(spotifyUrl(e.q||e.artist))}" target="_blank" rel="noopener">Søg på Spotify<span class="sr"> (åbner i ny fane)</span></a></div>`;
   lpSrc=src;
-  $('lpa').innerHTML=e.sold_out?`<button class="btn tix" type="button" data-find aria-haspopup="dialog" aria-label="Find billet til ${esc(e.artist)}">Find billet</button>`:tixOk?`<a class="btn tix" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Billetter til ${esc(e.artist)}">Billetter</a>`:'';
+  $('lpa').innerHTML=e.sold_out?`<button class="btn tix" type="button" data-find aria-haspopup="dialog" aria-label="Gensalg til ${esc(e.artist)}">Gensalg</button>`:tixOk?`<a class="btn tix" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Billetter til ${esc(e.artist)}">Billetter</a>`:'';
   $('lpl').textContent=swap?'Skiftet til '+e.artist:'';
  }
  lp.hidden=false;lp.style.transform='';
@@ -41211,7 +41200,7 @@ function openKm(b,last){
  const e=BYID.get(b.dataset.more);if(!e)return;
  kmBtn=b;km.dataset.id=e.id;$('kml').textContent='Valg for '+e.artist;
  // Fra en række på smal skærm: Lyt og Billetter ligger her i stedet for i rækken
- km.classList.toggle('fromrow',!!b.closest('.r'));km.classList.toggle('fromtile',!!b.closest('.tile'));const kt=km.querySelector('[data-act=tix]');kt.hidden=!e.sold_out&&!/^https?:\/\//i.test(e.url||'');kt.lastChild.textContent=e.sold_out?'Find billet':'Billetter';
+ km.classList.toggle('fromrow',!!b.closest('.r'));km.classList.toggle('fromtile',!!b.closest('.tile'));const kt=km.querySelector('[data-act=tix]');kt.hidden=!e.sold_out&&!/^https?:\/\//i.test(e.url||'');kt.lastChild.textContent=e.sold_out?'Gensalg':'Billetter';
  km.querySelector('[data-act=lyt]').hidden=!canPlay(e);km.querySelector('[data-act=spot]').hidden=canPlay(e);
  km.hidden=false;placeKm();km.offsetHeight;km.classList.add('open');
  b.setAttribute('aria-expanded','true');
@@ -41355,6 +41344,7 @@ function drawCp(e,play){
   `<h2 id="cpt" tabindex="-1"${L>60?' class="xl"':L>26?' class="l"':''}>${n}</h2><p class="cpv">${esc(place)}</p>`+
   `<p class="cpt">${gtag(e.genre)}${badges(e)}</p>${dates(g,e)}`+
   `<p class="cpr${unk?' unk':''}">${esc(cap(ptxt(e)))}${det}</p>`+
+  (e.back?`<p class="cpback">Var udsolgt. Vi så billetter igen ${e.back===TODAY?'i dag':esc(longd(e.back))}, og de kan hurtigt være væk.</p>`:'')+
   (e.sold_out?`<section class="cpf" aria-labelledby="cpfh"><h3 id="cpfh">Sådan kan du stadig få billet</h3><div class="cpfl">${ticketLinks(e).map(l=>`<a class="btn" data-rs="${l.k}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}${ARR}</a>`).join('')}</div><p>Gensalg er mellem private. Vi ved ikke, om der er billetter lige nu.</p></section>`:'')+
   `<div class="cpa">${tix&&!e.sold_out?`<a class="btn tix" href="${esc(e.url)}" target="_blank" rel="noopener">${unk?'Se pris og billetter':'Billetter'}${ARR}</a>`:''}`+
   `<button class="btn fav" type="button" data-fav="${esc(e.id)}" aria-pressed="${favs.has(e.id)}" aria-label="Favorit">${HEART}</button>`+
