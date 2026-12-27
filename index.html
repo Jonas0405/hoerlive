@@ -553,9 +553,12 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  .lead .ds>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
  .lead .x .fav{top:0;right:0}
  .lead .x{grid-area:7/1/8/-1;margin:0;border-top:1px solid #000}
- /* Alene på linjen: hold knappen i kortets farve, så den ikke flyder ud i den sorte side */
- .lead .x:has(.nl) .tix{background:transparent;color:#000}
- .lead .x .btn:not(.fav){flex:1;border-width:0}
+ /* Knapperne har kortets farve med streger imellem: en sort knap ligner et hul i kortet mod den sorte side */
+ .lead .x .tix{background:transparent;color:#000}
+ .lead .x .btn:not(.fav){flex:1;margin-inline-start:0;border-width:0}
+ .lead .x .btn:not(.fav):not(.nl)~.btn{border-inline-start-width:1px}
+ /* Lyt er lige så bred som billedet (2 af 5), så skellet fortsætter lige ned */
+ .lead:not(.np) .x [data-lyt]:not(.nl){flex:0 0 40%}
  .lead .x .btn.mo{flex:none;width:56px}
  .lead.np .pw{display:block}.lead.np .pn{display:none}
 }
@@ -40437,7 +40440,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="27. december 2026 kl. 03:51";
+const SNAP="27. december 2026 kl. 12:02";
 const START="2026-12-27",END="2027-12-27";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
