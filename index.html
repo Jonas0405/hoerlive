@@ -319,11 +319,12 @@ ol.ev{list-style:none;margin:0;padding:0}
 .top.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 @media(hover:hover){.top:hover{background:var(--inv);color:var(--on-inv)}}
 .top .tl{display:none}
-@media(min-width:1290px){.top{left:max(16px,calc(max(0px,50vw - 590px) + 4vw - 64px))}}
+/* I margenen: 32px luft til kortene og bunden. 50% og ikke 50vw, for vw tæller rullebjælken med */
+@media(min-width:1290px){.top{left:max(16px,calc(max(0px,50% - 590px) + 4vw - 80px));bottom:32px}}
 @media(min-width:768px) and (max-width:1289px){
- .top{left:50%;translate:-50% 0;width:auto;padding:0 18px 0 14px;gap:8px;grid-auto-flow:column}
+ .top{left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;width:auto;padding:0 18px 0 14px;gap:8px;grid-auto-flow:column}
  .top .tl{display:inline}
- body.lpo .top{left:calc((100vw - 396px)/2)}
+ body.lpo .top{left:calc((100% - 396px)/2)}
 }
 /* Telefon: lille knap i højre side, så den ikke dækker dato og tid */
 @media(max-width:600px){.top{left:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:44px;height:44px;translate:none;padding:0}.top .tl{display:none}}
@@ -416,7 +417,7 @@ body.cpside .sum{display:none}
 body.cpside .bar{grid-template-columns:auto minmax(0,1fr)}
 body.cpside .km.fromrow .mob:not([hidden]){display:flex}
 /* I kanten ved siden af listen, så den ikke dækker et kort */
-body.cpside{--gut:max(4vw,68px)}
+body.cpside{--gut:max(4vw,84px)}
 body.cpside .wrap{padding-right:var(--gut)}
 body.cpside .top{left:auto;right:calc(var(--cpw) + (var(--gut) - 44px)/2);translate:none;width:44px;height:44px;padding:0}
 body.cpside .top .tl{display:none}
@@ -605,7 +606,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
 /* Her er pointen, at der stadig er en vej: navnene streges ikke ud */
 #list.sold .out :is(.an,h3){text-decoration:none;color:var(--text)}
 /* Footer */
-/* Plads under teksten, så den faste Til toppen-knap (48px + 16px luft) aldrig dækker stregen eller teksten */
+/* Plads under teksten, så den faste Til toppen-knap (48px + højst 32px luft) aldrig dækker stregen eller teksten */
 .foot{border-top:1px solid var(--rule);padding-block:16px calc(96px + env(safe-area-inset-bottom));font:500 12.5px/1.5 var(--sans);color:var(--text-3)}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px}
 @media(max-width:600px){.foot .wrap{flex-direction:column;gap:4px}}
@@ -1246,6 +1247,30 @@ if (typeof module !== 'undefined') module.exports = { ticketLinks, upcoming, wee
 
 {
 let D=[
+{
+"artist": "GRIN TIL GAVN 2026",
+"venue": "Falkonersalen",
+"date": "2026-12-29",
+"time": "16:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://falkonersalen.dk/events/grin-til-gavn-2026-2/",
+"id": "02ce189f5e",
+"q": "Grin Til Gavn 2026",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Frederiksberg",
+"seen": "2026-12-29",
+"img": "https://falkonersalen.dk/wp-content/uploads/2026/05/gtg-2026-1280x720-falkoner-vaerter.png",
+"th": "https://falkonersalen.dk/wp-content/uploads/2026/05/gtg-2026-1280x720-falkoner-vaerter-768x432.png"
+},
 {
 "artist": "Bobo Moreno & The Soul Shakers",
 "venue": "Jazzhus Montmartre",
@@ -2219,7 +2244,7 @@ let D=[
 "price_max": 570,
 "price_text": "520-570 kr. inkl. gebyr",
 "genre": "pop",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.brementeater.dk/datoer/lisa-nilsson27",
 "id": "3bd4e939a4",
 "q": "Lisa Nilsson",
@@ -2295,7 +2320,7 @@ let D=[
 "price_max": 570,
 "price_text": "520-570 kr. inkl. gebyr",
 "genre": "pop",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.brementeater.dk/datoer/lisa-nilsson-28",
 "id": "2e1e42af46",
 "q": "Lisa Nilsson",
@@ -9122,7 +9147,7 @@ let D=[
 "price_max": 375,
 "price_text": "375 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/ken-norris-quartet",
 "id": "b0331682c9",
 "q": "Ken Norris Quartet",
@@ -9598,7 +9623,7 @@ let D=[
 "price_max": 520,
 "price_text": "520 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/sinne-eeg-%26-thomas-fonnesb%C3%A6k",
 "id": "0874044b66",
 "q": "Sinne Eeg & Thomas Fonnesbæk",
@@ -10127,7 +10152,7 @@ let D=[
 "price_max": 520,
 "price_text": "520 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/sinne-eeg-%26-thomas-fonnesb%C3%A6k",
 "id": "4ead7b3af7",
 "q": "Sinne Eeg & Thomas Fonnesbæk",
@@ -11519,7 +11544,7 @@ let D=[
 "price_max": 375,
 "price_text": "375 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/jo-harrop-group---a-winter-love-affair",
 "id": "acb341cdeb",
 "q": "Jo Harrop Group",
@@ -14344,7 +14369,7 @@ let D=[
 "price_max": 375,
 "price_text": "375 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/rosalia-de-souza-quarteto-55%C2%B0",
 "id": "def4a473c9",
 "q": "Rosalia De Souza Quarteto 55°",
@@ -14950,7 +14975,7 @@ let D=[
 "price_max": 375,
 "price_text": "375 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/rosalia-de-souza-quarteto-55%C2%B0",
 "id": "5f8dd17a68",
 "q": "Rosalia De Souza Quarteto 55°",
@@ -16349,7 +16374,7 @@ let D=[
 "price_max": 375,
 "price_text": "375 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/jeff-ballard-%2F-jesper-bodilsen-%2F-niclas-knudsen---transatlantic-power-trio",
 "id": "b57eeb22b3",
 "q": "Jeff Ballard / Jesper Bodilsen / Niclas Knudsen",
@@ -19497,7 +19522,7 @@ let D=[
 "price_max": 375,
 "price_text": "375 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/bob-rockwell-quintet-sonny-rollins-night",
 "id": "7483d2a6e2",
 "q": "Bob Rockwell Quintet",
@@ -32119,7 +32144,7 @@ let D=[
 "price_max": 420,
 "price_text": "420 DKK",
 "genre": "jazz",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.jazzhusmontmartre.dk/artists/benjamin-koppel-quartet",
 "id": "820fd7e3bc",
 "q": "Benjamin Koppel Quartet feat. Caramelo",
@@ -33255,6 +33280,30 @@ let D=[
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/Christone-Kingfish-Ingram_JenRosenstein_10388.jpg",
 "th": "https://ab-b.dk/wp-content/uploads/2026/12/Christone-Kingfish-Ingram_JenRosenstein_10388-768x512.jpg"
+},
+{
+"artist": "D-BEAT NOISE PUNK NIGHT: FEROCIUS X",
+"venue": "Ungdomshuset",
+"date": "2027-05-06",
+"time": "20:00",
+"price_min": null,
+"price_max": null,
+"price_text": "TBA",
+"genre": "rock",
+"sold_out": false,
+"url": "https://www.ungdomshuset.dk/kalender/935075878477864143806",
+"id": "5b2421fc5d",
+"q": "D-Beat Noise Punk Night: Ferocius X",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Nordvest",
+"seen": "2026-12-29",
+"img": null,
+"th": null
 },
 {
 "artist": "Kurt Elling - Chicago Nights",
@@ -38332,6 +38381,30 @@ let D=[
 "th": null
 },
 {
+"artist": "Carsten Dahl Experience feat. String Quartet",
+"venue": "Jazzhus Montmartre",
+"date": "2027-07-11",
+"time": "20:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "jazz",
+"sold_out": false,
+"url": "https://www.jazzhusmontmartre.dk/",
+"id": "8ee4b100d4",
+"q": "Carsten Dahl Experience feat. String Quartet",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Indre By",
+"seen": "2026-12-29",
+"img": "https://static.wixstatic.com/media/0171dd_50b54c9e035a4bddbedd598f1c4b7d32%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/0171dd_50b54c9e035a4bddbedd598f1c4b7d32%7Emv2.jpg",
+"th": null
+},
+{
 "artist": "Beth Gibbons – Lives Outgrown",
 "venue": "DR Koncerthuset – Koncertsalen",
 "date": "2027-07-12",
@@ -38781,6 +38854,30 @@ let D=[
 "rel": [
 "Catch Your Breath"
 ]
+},
+{
+"artist": "Smokers Lounge",
+"venue": "Jazzhus Montmartre",
+"date": "2027-09-11",
+"time": "20:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "jazz",
+"sold_out": false,
+"url": "https://www.jazzhusmontmartre.dk/",
+"id": "cfad424b29",
+"q": "Smokers Lounge",
+"listeners": 9,
+"fans": 9,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Indre By",
+"seen": "2026-12-29",
+"img": "https://static.wixstatic.com/media/0171dd_50b54c9e035a4bddbedd598f1c4b7d32%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/0171dd_50b54c9e035a4bddbedd598f1c4b7d32%7Emv2.jpg",
+"th": null
 },
 {
 "artist": "The Savage Rose",
@@ -41504,30 +41601,6 @@ let D=[
 "th": null
 },
 {
-"artist": "Babykoncert med Malene Kjærgaard",
-"venue": "Jazzhus Montmartre",
-"date": "2027-11-08",
-"time": "10:00",
-"price_min": 260,
-"price_max": 260,
-"price_text": "Normal (En voksen og et barn: 260 DKK",
-"genre": "jazz",
-"sold_out": false,
-"url": "https://www.jazzhusmontmartre.dk/artists/babykoncert-med-malene-kj%C3%A6rgaard",
-"id": "c947e7f721",
-"q": "Babykoncert med Malene Kjærgaard",
-"listeners": null,
-"fans": null,
-"pic": null,
-"deal": false,
-"spotify_id": null,
-"deezer_id": null,
-"area": "Indre By",
-"seen": "",
-"img": "https://static.wixstatic.com/media/0171dd_22be9e35b6c14f1fa33894061423e0d9~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/Malene_Barselskoncert_SQ.jpg",
-"th": null
-},
-{
 "artist": "Heilung: \"Eld Geit Fardha\" European Tour 2027",
 "venue": "Royal Arena",
 "date": "2027-11-10",
@@ -42378,30 +42451,6 @@ let D=[
 ]
 },
 {
-"artist": "Babykoncert med Malene Kjærgaard",
-"venue": "Jazzhus Montmartre",
-"date": "2027-12-06",
-"time": "10:00",
-"price_min": 260,
-"price_max": 260,
-"price_text": "Normal (En voksen og et barn: 260 DKK",
-"genre": "jazz",
-"sold_out": false,
-"url": "https://www.jazzhusmontmartre.dk/artists/babykoncert-med-malene-kj%C3%A6rgaard",
-"id": "c5fb5ef37d",
-"q": "Babykoncert med Malene Kjærgaard",
-"listeners": null,
-"fans": null,
-"pic": null,
-"deal": false,
-"spotify_id": null,
-"deezer_id": null,
-"area": "Indre By",
-"seen": "",
-"img": "https://static.wixstatic.com/media/0171dd_22be9e35b6c14f1fa33894061423e0d9~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/Malene_Barselskoncert_SQ.jpg",
-"th": null
-},
-{
 "artist": "Lisa Nilsson",
 "venue": "Det Kongelige Teater – Gamle Scene",
 "date": "2027-12-07",
@@ -42731,7 +42780,7 @@ let D=[
 ]
 }
 ];
-const SNAP="29. december 2026 kl. 15:07";
+const SNAP="29. december 2026 kl. 19:07";
 const START="2026-12-29",END="2027-12-29";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
