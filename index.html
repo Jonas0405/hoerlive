@@ -404,7 +404,9 @@ body.cpside .sum{display:none}
 body.cpside .bar{grid-template-columns:auto minmax(0,1fr)}
 body.cpside .km.fromrow .mob:not([hidden]){display:flex}
 /* I kanten ved siden af listen, så den ikke dækker et kort */
-body.cpside .top{left:auto;right:calc(var(--cpw) + 3px);translate:none;width:44px;height:44px;padding:0}
+body.cpside{--gut:max(4vw,68px)}
+body.cpside .wrap{padding-right:var(--gut)}
+body.cpside .top{left:auto;right:calc(var(--cpw) + (var(--gut) - 44px)/2);translate:none;width:44px;height:44px;padding:0}
 body.cpside .top .tl{display:none}
 body.cpside .toast{left:calc((100vw - var(--cpw))/2)}
 /* Den koncert, panelet viser */
@@ -449,7 +451,8 @@ body.lpo .foot{padding-bottom:calc(var(--lph,0px) + 28px)}
 /* Forside */
 .sec{margin-top:40px}
 .sec.first{margin-top:0}
-.sech{display:flex;align-items:flex-end;gap:4px 20px;padding-bottom:12px}
+.sech{display:flex;align-items:center;gap:4px 20px;padding-bottom:12px}
+.sech .lay{margin-left:0}
 .sech h2{margin:0 auto 0 0;font-size:clamp(24px,2.6vw,32px);font-weight:800;line-height:1.05;letter-spacing:-.03em}
 .sech h2 small{display:block;margin-top:6px;font-size:15px;font-weight:400;line-height:1.35;letter-spacing:0;color:var(--text-2)}
 .sec .ev{border-top:1px solid var(--line-2)}
@@ -500,6 +503,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
 .tile .mo{position:absolute;right:0;bottom:0;border:0;background:none}
 @media(hover:hover){.tile .mo:hover{background:var(--inv);color:var(--on-inv)}}
 .tile .mo[aria-expanded=true]{background:var(--inv);color:var(--on-inv)}
+.tile .tv .bd{margin-right:8px;vertical-align:1px}
 .tile .tv{margin:0 12px;font-size:13.5px;color:var(--text-2);overflow-wrap:anywhere}
 .tile .tp{margin:auto 48px 0 12px;min-height:22px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:700 14.5px/1.3 var(--sans)}
 .tile .tp.unk{color:var(--text-3);font-weight:500}
@@ -1443,7 +1447,7 @@ let D=[
 "th": null
 },
 {
-"artist": "Nytaarskoncert",
+"artist": "Nytårskoncert",
 "venue": "Tivolis Koncertsal",
 "date": "2026-12-30",
 "time": "19:30",
@@ -1453,8 +1457,8 @@ let D=[
 "genre": "klassisk",
 "sold_out": false,
 "url": "https://www.tivoli.dk/program/musik/nytaarskoncert",
-"id": "f2a829df3f",
-"q": "Nytaarskoncert",
+"id": "3f005dbd00",
+"q": "Nytårskoncert",
 "listeners": null,
 "fans": null,
 "pic": null,
@@ -1462,7 +1466,7 @@ let D=[
 "spotify_id": null,
 "deezer_id": null,
 "area": "Indre By",
-"seen": "2026-12-01",
+"seen": "",
 "img": "https://cdn.tivoli.dk/media/5f3prryu/2605-nytaarskoncert-hero-1920x800px.jpg?height=450&width=800&format=jpeg&quality=75",
 "th": null
 },
@@ -1612,7 +1616,7 @@ let D=[
 "th": null
 },
 {
-"artist": "Nytaarskoncert",
+"artist": "Nytårskoncert",
 "venue": "Tivolis Koncertsal",
 "date": "2026-12-31",
 "time": "12:30",
@@ -1622,8 +1626,8 @@ let D=[
 "genre": "klassisk",
 "sold_out": false,
 "url": "https://www.tivoli.dk/program/musik/nytaarskoncert",
-"id": "09d8add946",
-"q": "Nytaarskoncert",
+"id": "6a0a04acd3",
+"q": "Nytårskoncert",
 "listeners": null,
 "fans": null,
 "pic": null,
@@ -1631,7 +1635,7 @@ let D=[
 "spotify_id": null,
 "deezer_id": null,
 "area": "Indre By",
-"seen": "2026-12-01",
+"seen": "",
 "img": "https://cdn.tivoli.dk/media/5f3prryu/2605-nytaarskoncert-hero-1920x800px.jpg?height=450&width=800&format=jpeg&quality=75",
 "th": null
 },
@@ -1684,7 +1688,7 @@ let D=[
 "th": null
 },
 {
-"artist": "Nytaarskoncert",
+"artist": "Nytårskoncert",
 "venue": "Tivolis Koncertsal",
 "date": "2026-12-31",
 "time": "15:30",
@@ -1694,8 +1698,8 @@ let D=[
 "genre": "klassisk",
 "sold_out": false,
 "url": "https://www.tivoli.dk/program/musik/nytaarskoncert",
-"id": "dc55191f30",
-"q": "Nytaarskoncert",
+"id": "9a69eac437",
+"q": "Nytårskoncert",
 "listeners": null,
 "fans": null,
 "pic": null,
@@ -1703,7 +1707,7 @@ let D=[
 "spotify_id": null,
 "deezer_id": null,
 "area": "Indre By",
-"seen": "2026-12-01",
+"seen": "",
 "img": "https://cdn.tivoli.dk/media/5f3prryu/2605-nytaarskoncert-hero-1920x800px.jpg?height=450&width=800&format=jpeg&quality=75",
 "th": null
 },
@@ -1740,7 +1744,7 @@ let D=[
 "price_max": 1495,
 "price_text": "255 - 1.495 kr. inkl. serviceomkostninger",
 "genre": "klassisk",
-"sold_out": true,
+"sold_out": false,
 "url": "https://www.kglteater.dk/koncert/2627/nytaarskoncert-i-operaen-2026/",
 "id": "c66fd37fe9",
 "q": "Nytårskoncert i Operaen 2026",
@@ -1753,7 +1757,8 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://www.kglteater.dk/media/qlmn11m0/nyta-rskoncert_16-9.jpg?width=1200&height=630&format=webp&v=1dd24c9829ce650",
-"th": null
+"th": null,
+"back": "2026-12-29"
 },
 {
 "artist": "Hangaren New Year's Eve",
@@ -1921,6 +1926,30 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://www.kglteater.dk/media/igspqd0q/sigurds-nytarskoncert-4k.jpeg?width=1200&height=630&format=webp&v=1dd24c75dbde200",
+"th": null
+},
+{
+"artist": "MORTEN LUNN",
+"venue": "Mojo Blues Bar",
+"date": "2027-01-03",
+"time": "21:00",
+"price_min": 0,
+"price_max": 0,
+"price_text": "Gratis",
+"genre": "blues",
+"sold_out": false,
+"url": "https://mojo.dk/comming-events/morten-lunn-6",
+"id": "9aa54885b3",
+"q": "Morten Lunn",
+"listeners": 0,
+"fans": 0,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Indre By",
+"seen": "2026-12-29",
+"img": "https://mojo.dk/images/com_eventbooking/Lunn.jpg",
 "th": null
 },
 {
@@ -19262,7 +19291,7 @@ let D=[
 "genre": "pop",
 "sold_out": false,
 "url": "https://copenhagenphil.dk/koncerter/60-minutes-of-mona-moroni-4/",
-"id": "e2bec13403",
+"id": "9628b35244",
 "q": "60 minutes of Mona Moroni",
 "listeners": null,
 "fans": null,
@@ -19271,7 +19300,7 @@ let D=[
 "spotify_id": null,
 "deezer_id": null,
 "area": "Frederiksberg",
-"seen": "",
+"seen": "2026-12-29",
 "img": "https://copenhagenphil.dk/wp-content/uploads/2026/06/Mona-Moroni.jpg",
 "th": null
 },
@@ -23293,7 +23322,7 @@ let D=[
 "spotify_id": null,
 "deezer_id": 1459906,
 "area": "Amager",
-"seen": "2026-12-24",
+"seen": "",
 "img": "https://www.drkoncerthuset.dk/media/jv2hsjp1/event_34200.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null
 },
@@ -23317,7 +23346,7 @@ let D=[
 "spotify_id": null,
 "deezer_id": null,
 "area": "Indre By",
-"seen": "2026-12-24",
+"seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Hjemmeside%2520event%2520%25281200%2520x%2520554%2520px%2529%2520%25281%2529_3.png.avif?itok=YwuCVb64",
 "th": null
 },
@@ -23341,7 +23370,7 @@ let D=[
 "spotify_id": null,
 "deezer_id": 1459906,
 "area": "Amager",
-"seen": "2026-12-24",
+"seen": "",
 "img": "https://www.drkoncerthuset.dk/media/jv2hsjp1/event_34200.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
 "waitlist": true
@@ -23366,7 +23395,7 @@ let D=[
 "spotify_id": null,
 "deezer_id": null,
 "area": "Nørrebro",
-"seen": "2026-12-24",
+"seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/09/2027.03.25-Virtual-Jasper-800x1000.png",
 "th": null
 },
@@ -39407,6 +39436,30 @@ let D=[
 "th": "https://bartofstation.dk/wp-content/uploads/2023/06/BARTOF_18-11-23_1-1-768x768.jpg"
 },
 {
+"artist": "BETTE",
+"venue": "Falkonersalen",
+"date": "2027-11-20",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "soul/funk",
+"sold_out": false,
+"url": "https://falkonersalen.dk/events/bette/",
+"id": "2aee25358c",
+"q": "Bette",
+"listeners": 130,
+"fans": 130,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": 483760,
+"area": "Frederiksberg",
+"seen": "2026-12-29",
+"img": "https://falkonersalen.dk/wp-content/uploads/2026/11/bette-768x394-1.png",
+"th": null
+},
+{
 "artist": "Søren Huss & Danmarks Underholdningsorkester",
 "venue": "DR Koncerthuset – Koncertsalen",
 "date": "2027-11-21",
@@ -40055,7 +40108,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="29. december 2026 kl. 05:57";
+const SNAP="29. december 2026 kl. 12:42";
 const START="2026-12-29",END="2027-12-29";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40163,10 +40216,13 @@ const TABS=[...tabs.children];
 const curTab=()=>st.favs?$('fb'):TABS.find(b=>b.dataset.view===shown());
 // En søgning fra Udvalgte søger i hele programmet
 const shown=()=>st.view==='home'&&st.q.trim()?'all':st.view;
+// Tallet ved Nyt: kommet til siden dit sidste besøg (samme som mærket Ny). Det forsvinder, når man har været inde på fanen
+let annRead=false;
 function syncTabs(){
+ if(shown()==='ann')annRead=true;
  const fb=$('fb');fb.setAttribute('aria-pressed',st.favs&&!shared);fb.innerHTML=HEART+`<span class="sr">Favoritter</span><b>${favs.size||''}</b>`;
  for(const b of TABS){const v=b.dataset.view,on=v===shown(),n=b.querySelector('small');b.setAttribute('aria-pressed',on);b.tabIndex=on||st.favs&&b===TABS[0]?0:-1;
-  if(n){const c=D.filter(e=>matches(e,{...st,...viewFlags(v),...(TIMES.includes(v)?{day:'',month:''}:{})},TODAY,favs)).length;n.textContent=c||''}}
+  if(n){const c=v==='ann'&&annRead&&!on?0:D.filter(e=>(v!=='ann'||NEW.has(e.id))&&matches(e,{...st,...viewFlags(v),...(TIMES.includes(v)?{day:'',month:''}:{})},TODAY,favs)).length;n.textContent=c||''}}
 }
 // Skift fane. push: læg den i historikken, så Tilbage går til forrige fane i stedet for væk fra siden
 function setView(v,push){
@@ -40439,7 +40495,7 @@ function tile(g,e,day){
  const d=pd(e.date),n=esc(e.artist),more=g.events.length-1;
  return `<li class="tile${e.sold_out?' out':''}${past(e)?' past':''}" ${gattr(g,e)}>${hero(e)}${day===e.date?(e.time?`<span class="tdate">${esc(e.time)}</span>`:''):`<span class="tdate">${d.getDate()}. ${MO[d.getMonth()].slice(0,3)} <small>${WD[d.getDay()].slice(0,3)}${e.time?' '+esc(e.time):''}</small></span>`}`+
   `<button class="btn fav" type="button" data-fav="${esc(e.id)}" aria-pressed="${favs.has(e.id)}" aria-label="Favorit: ${n}">${HEART}</button>`+
-  `<h3><button type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${n}</button></h3><p class="tv">${esc(vb(e))}${more?` · <span class="nw">+${more} ${more===1?'dato':'datoer'}</span>`:''}</p>`+
+  `<h3><button type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${n}</button></h3><p class="tv">${g.events.some(x=>NEW.has(x.id))?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':''}${esc(vb(e))}${more?` · <span class="nw">+${more} ${more===1?'dato':'datoer'}</span>`:''}</p>`+
   `<p class="tp ${e.price_min==null?'unk':''}"><span>${esc(ptxt(e))}</span>${gtag(e.genre)}${st.deals?'':dealB(e)}${backB(e)}${outBtn(e)}</p>`+
   `<button class="btn mo" type="button" data-more="${esc(e.id)}" aria-haspopup="menu" aria-expanded="false" aria-controls="km" aria-label="Flere valg for ${n}">${MORE}</button></li>`;
 }
