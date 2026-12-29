@@ -1202,24 +1202,25 @@ function pickSections(events, today, taste, newIdSet, now) {
   };
 }
 
-// Koncerter, der ligner e: samme genre vejer mest, dernæst samme spillested, tæt på i dato og kendt navn.
-// Samme kunstner, udsolgte og overståede er ikke med. Højst to pr. spillested. Returnerer grupper.
+// Koncerter, der ligner e: først kunstnere, Deezer siger ligner (e.rel, mest lignende først). Så vejer samme genre mest, dernæst samme spillested, tæt på i dato og kendt navn.
+// Samme kunstner, udsolgte og overståede er ikke med. Højst to pr. spillested og én pr. kunstner. Returnerer grupper.
 function similar(events, e, today, max) {
   const me = artistKey(e.artist), base = lgBase(e), t0 = lgParse(e.date);
   const real = (g) => g && g !== 'andet';
   const rate = (x) => {
     const genre = real(e.genre) && x.genre === e.genre, venue = lgBase(x) === base;
-    if (!genre && !venue) return 0;
+    const n = (e.rel || []).indexOf(x.q), rel = n >= 0 ? 12 - n / 2 : 0;
+    if (!genre && !venue && !rel) return 0;
     const days = Math.abs(Math.round((lgParse(x.date) - t0) / 864e5));
-    return (genre ? 3 : 0) + (venue ? 1 : 0) + Math.max(0, 1.5 - days / 14) + Math.log10(Math.max(1, x.listeners || 1)) / 4;
+    return rel + (genre ? 3 : 0) + (venue ? 1 : 0) + Math.max(0, 1.5 - days / 14) + Math.log10(Math.max(1, x.listeners || 1)) / 4;
   };
   const xs = events.filter((x) => x.date >= today && !x.sold_out && artistKey(x.artist) !== me && rate(x) > 0);
   const gs = groupRepeats(xs).map((g) => ({ g, s: Math.max(...g.events.map(rate)) })).sort((a, b) => b.s - a.s);
-  const out = [], per = {};
+  const out = [], per = {}, had = new Set();
   for (const { g } of gs) {
-    const v = lgBase(g.events[0]);
-    if ((per[v] || 0) >= 2) continue;
-    per[v] = (per[v] || 0) + 1; out.push(g);
+    const v = lgBase(g.events[0]), a = artistKey(g.events[0].artist);
+    if ((per[v] || 0) >= 2 || had.has(a)) continue;
+    per[v] = (per[v] || 0) + 1; had.add(a); out.push(g);
     if (out.length >= max) break;
   }
   return out;
@@ -1276,6 +1277,11 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Christian-Broens.jpg",
 "th": null,
+"rel": [
+"Juncker",
+"Danser Med Drenge",
+"Sys Bjerre"
+],
 "waitlist": true
 },
 {
@@ -1300,7 +1306,13 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/Hjemmeside_Kalender_Outlandish_2026-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Mads Langer",
+"Tina Dickow",
+"Alex Vargas",
+"Aura Dione"
+]
 },
 {
 "artist": "Ridin' Thumb",
@@ -1310,7 +1322,7 @@ let D=[
 "price_min": 310,
 "price_max": 310,
 "price_text": "310 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "soul/funk",
 "sold_out": true,
 "url": "https://www.hotelcecil.dk/datoer/ridin-thumb-2",
 "id": "7d64c77a45",
@@ -1320,7 +1332,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 116248,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6770833677c84e0b0bbab0f1_6703dff4351b6163a46604cf_nic%2520i%2520forgrund-p-800.jpeg",
@@ -1517,6 +1529,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_MagtensKorridorer_2026-1200x630.jpg",
 "th": null,
+"rel": [
+"Juncker",
+"Skullclub",
+"Love Shop",
+"Tue West",
+"Hugorm",
+"Michael Falch",
+"Østkyst Hustlers",
+"Bisse"
+],
 "waitlist": true
 },
 {
@@ -2070,7 +2092,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6941203bf382012773bf37e8_BremenTeater_LisaNilsson2027_06_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Lars Winnerbäck"
+]
 },
 {
 "artist": "Nitschky and the Sugarfoot",
@@ -2191,7 +2216,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6941203bf382012773bf37e8_BremenTeater_LisaNilsson2027_06_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Lars Winnerbäck"
+]
 },
 {
 "artist": "Gunde on Garner",
@@ -2264,7 +2292,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6941203bf382012773bf37e8_BremenTeater_LisaNilsson2027_06_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Lars Winnerbäck"
+]
 },
 {
 "artist": "MOJO BLUES JAM w/Simon & Co.",
@@ -2385,7 +2416,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6941203bf382012773bf37e8_BremenTeater_LisaNilsson2027_06_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Lars Winnerbäck"
+]
 },
 {
 "artist": "RUST In Peace: Sweet Sessions",
@@ -2555,6 +2589,15 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Wesmo_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Artigeardit",
+"Noah Carter",
+"Mas",
+"wicky",
+"Lille Fucker",
+"Føns",
+"2Tiltango"
+],
 "waitlist": true
 },
 {
@@ -2749,7 +2792,13 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/10/Holly-Humberstone-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/10/Holly-Humberstone-768x541.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/10/Holly-Humberstone-768x541.jpg",
+"rel": [
+"Lizzy McAlpine",
+"Paris Jackson",
+"Moyka",
+"Alfie Jukes"
+]
 },
 {
 "artist": "Iceage",
@@ -2773,7 +2822,13 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Iceage_2026-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Protomartyr",
+"Gilla Band",
+"Diiv",
+"Knitting"
+]
 },
 {
 "artist": "Kollapse, Unavailing Void, Scimitar, Decorticate",
@@ -3160,6 +3215,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/3vrpicor/event_33772.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Bye Bye Brenda",
+"Mads Langer",
+"Alex Vargas",
+"Randi Laubek",
+"Claus Hempler",
+"Mouritz/Hørslev Projektet",
+"Outlandish",
+"Turboweekend"
+],
 "waitlist": true
 },
 {
@@ -3233,6 +3298,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/3vrpicor/event_33772.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Bye Bye Brenda",
+"Mads Langer",
+"Alex Vargas",
+"Randi Laubek",
+"Claus Hempler",
+"Mouritz/Hørslev Projektet",
+"Outlandish",
+"Turboweekend"
+],
 "waitlist": true
 },
 {
@@ -3330,6 +3405,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/3vrpicor/event_33772.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Bye Bye Brenda",
+"Mads Langer",
+"Alex Vargas",
+"Randi Laubek",
+"Claus Hempler",
+"Mouritz/Hørslev Projektet",
+"Outlandish",
+"Turboweekend"
+],
 "waitlist": true
 },
 {
@@ -3378,7 +3463,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2025/12/ORDEN-OGAN-2024-Main-Shot-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2025/12/ORDEN-OGAN-2024-Main-Shot-768x536.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2025/12/ORDEN-OGAN-2024-Main-Shot-768x536.jpg",
+"rel": [
+"Dragonforce"
+]
 },
 {
 "artist": "Honeck & Beethovens 3.",
@@ -3700,17 +3788,17 @@ let D=[
 "price_min": 195,
 "price_max": 195,
 "price_text": "195 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/lucy",
 "id": "5e2b038af2",
 "q": "Lucy",
-"listeners": 6563,
-"fans": 6563,
-"pic": "https://cdn-images.dzcdn.net/images/artist/d41d8cd98f00b204e9800998ecf8427e/250x250-000000-80-0-0.jpg",
-"deal": true,
+"listeners": 3,
+"fans": 3,
+"pic": null,
+"deal": false,
 "spotify_id": null,
-"deezer_id": 10545897,
+"deezer_id": 418854742,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac4a267b68f32f4cb348a87_TOUR-p-800.jpg",
@@ -3762,7 +3850,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Rigmor_2026-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Knægt",
+"Barselona",
+"Bisse",
+"Fabräk",
+"moi Caprice",
+"Brimheim",
+"Emma Sehested Høeg",
+"Tomas Høffding"
+]
 },
 {
 "artist": "Stillborn",
@@ -3777,12 +3875,12 @@ let D=[
 "url": "https://ab-b.dk/k/stillborn/",
 "id": "09c862c927",
 "q": "Stillborn",
-"listeners": 976,
-"fans": 976,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 197756,
+"deezer_id": null,
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/stillborn_20251012_150949-scaled.jpg",
@@ -4147,7 +4245,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a8d4de9fb5820c807243ec3_HotelCecil_2027.01.16_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Lone Assembly",
+"Ductape",
+"Traitrs"
+]
 },
 {
 "artist": "BIG CREEK SLIM - BAND",
@@ -4195,7 +4298,16 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Fabrak_16.09.25_0210-@Sebastian-Vistisen-Toft-kopi-e1788770283382.jpg",
-"th": null
+"th": null,
+"rel": [
+"Barselona",
+"Zar Paulo",
+"Hugorm",
+"Patina",
+"Rigmor",
+"Andreas Odbjerg",
+"Bisse"
+]
 },
 {
 "artist": "Snorre Kirk Quartet",
@@ -4387,7 +4499,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/699d599d2a0afa811e15d9ff_HotelCecil_KasperWinding2026_web01_1920%20x%201005-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Dorthe Gerlach"
+]
 },
 {
 "artist": "Science & Cocktails: Inside Your Inner Voice",
@@ -4509,7 +4625,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/699d599d2a0afa811e15d9ff_HotelCecil_KasperWinding2026_web01_1920%20x%201005-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Dorthe Gerlach"
+]
 },
 {
 "artist": "Legendernes Aften",
@@ -4630,7 +4750,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/699d599d2a0afa811e15d9ff_HotelCecil_KasperWinding2026_web01_1920%20x%201005-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Dorthe Gerlach"
+]
 },
 {
 "artist": "Music House Brønshøj: Bjørn Berge (NO)",
@@ -4702,7 +4826,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/TBDM_20220702_0008_highres-wide_1000x700-C22website-kopi.jpg",
-"th": null
+"th": null,
+"rel": [
+"Revocation"
+]
 },
 {
 "artist": "Danmarks Underholdningsorkester hylder Kim Larsen",
@@ -4798,7 +4925,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://rust.dk/wp-content/uploads/2026/10/2027.01.20-Tiffi-M-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"A Good Year"
+]
 },
 {
 "artist": "Søren Baun",
@@ -4938,11 +5068,15 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 119806292,
+"deezer_id": null,
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://rust.dk/wp-content/uploads/2026/09/2027.01.21-Knitting-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Getdown Services",
+"Iceage"
+]
 },
 {
 "artist": "Lukas Graham",
@@ -4966,7 +5100,13 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://dynamicmedia.livenationinternational.com/u/l/a/4f4e252e-2ec0-4ea9-915a-f4d30cd53ede.png",
-"th": "https://dynamicmedia.livenationinternational.com/u/l/a/4f4e252e-2ec0-4ea9-915a-f4d30cd53ede.png?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/u/l/a/4f4e252e-2ec0-4ea9-915a-f4d30cd53ede.png?width=800",
+"rel": [
+"Daniel Schulz",
+"Jada",
+"Aura Dione",
+"Alex Vargas"
+]
 },
 {
 "artist": "True Crime",
@@ -4981,12 +5121,12 @@ let D=[
 "url": "https://drop-inn.dk/event/true-crime/",
 "id": "4a4e88c3be",
 "q": "True Crime",
-"listeners": 265,
-"fans": 265,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 13754689,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://drop-inn.dk/wp-content/uploads/2026/12/0121-true-crime.png",
@@ -5173,12 +5313,12 @@ let D=[
 "url": "https://brugbyen.kk.dk/det-sker/splay",
 "id": "27e0feeb98",
 "q": "Splay",
-"listeners": 212,
-"fans": 212,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 14312685,
+"deezer_id": null,
 "area": "Frederiksberg",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/53d530d2-2849-4238-bf9c-81b5ca4c7d3a_0.png.avif?itok=TdLqyG1y",
@@ -5279,6 +5419,12 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://dynamicmedia.livenationinternational.com/u/l/a/4f4e252e-2ec0-4ea9-915a-f4d30cd53ede.png",
 "th": "https://dynamicmedia.livenationinternational.com/u/l/a/4f4e252e-2ec0-4ea9-915a-f4d30cd53ede.png?width=800",
+"rel": [
+"Daniel Schulz",
+"Jada",
+"Aura Dione",
+"Alex Vargas"
+],
 "waitlist": true
 },
 {
@@ -5352,7 +5498,16 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Wicky_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Lille Fucker",
+"Noah Carter",
+"Mas",
+"Artigeardit",
+"Wesmo",
+"Føns",
+"Maluda"
+]
 },
 {
 "artist": "Souled on Funk",
@@ -5448,7 +5603,10 @@ let D=[
 "area": "Lyngby",
 "seen": "",
 "img": "https://templet.dk/content/uploads/2026/05/web_Lowly.png",
-"th": "https://templet.dk/content/uploads/2026/05/web_Lowly-768x399.png"
+"th": "https://templet.dk/content/uploads/2026/05/web_Lowly-768x399.png",
+"rel": [
+"Warhaus"
+]
 },
 {
 "artist": "Mala",
@@ -5463,12 +5621,12 @@ let D=[
 "url": "https://pumpehuset.dk/koncerter/mala/",
 "id": "e0c0f96d57",
 "q": "Mala",
-"listeners": 14927,
-"fans": 14927,
-"pic": "https://cdn-images.dzcdn.net/images/artist/5600ad9c7b8274f133dee1d2d767f8dc/250x250-000000-80-0-0.jpg",
+"listeners": 516,
+"fans": 516,
+"pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 65201,
+"deezer_id": 183973857,
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Mala-pix1.jpg",
@@ -5496,7 +5654,17 @@ let D=[
 "area": "Frederiksberg",
 "seen": "2026-12-01",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/10/768x394-tf-live-2027-press.png",
-"th": null
+"th": null,
+"rel": [
+"Artigeardit",
+"Lea Romea",
+"Olivver",
+"Jonathan",
+"Annika",
+"Legobygger123",
+"Noah Carter",
+"2Tiltango"
+]
 },
 {
 "artist": "Krudt&Klang: Martinis For Børn",
@@ -5664,7 +5832,17 @@ let D=[
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639300709701034592/claus-hempler-2022.jpg?width=1024&height=512&format=jpg&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Elektro Shock Therapy: NEOTEK, MONOSPORE & BIONIC BITCH",
@@ -5712,7 +5890,11 @@ let D=[
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/09/hjemmeside-3-1024x576.jpg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Back to Back"
+]
 },
 {
 "artist": "GREEN TEA BITCHES + ALICE AI",
@@ -5760,7 +5942,13 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Design%2520uden%2520navn%2520%252817%2529_5.png.avif?itok=mQJNXenB",
-"th": null
+"th": null,
+"rel": [
+"Caroline Henderson",
+"Søs Fenger",
+"Nikolaj Steen",
+"Sys Bjerre"
+]
 },
 {
 "artist": "Lukas Graham",
@@ -5785,6 +5973,12 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://dynamicmedia.livenationinternational.com/u/l/a/4f4e252e-2ec0-4ea9-915a-f4d30cd53ede.png",
 "th": "https://dynamicmedia.livenationinternational.com/u/l/a/4f4e252e-2ec0-4ea9-915a-f4d30cd53ede.png?width=800",
+"rel": [
+"Daniel Schulz",
+"Jada",
+"Aura Dione",
+"Alex Vargas"
+],
 "waitlist": true
 },
 {
@@ -5810,6 +6004,12 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Marstein_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Annika",
+"Olivver",
+"Skinz",
+"Jonathan"
+],
 "waitlist": true
 },
 {
@@ -5820,7 +6020,7 @@ let D=[
 "price_min": 275,
 "price_max": 275,
 "price_text": "275 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/mattias-kolstrup-8dxql",
 "id": "ffd7b7330b",
@@ -5830,11 +6030,18 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 3989961,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6aa123e65c8da6d813aea141_HotelCecil_2027.01.23_MattiasKolstrup_web_1920%20x%201080-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tina Dickow",
+"Sys Bjerre",
+"Chief 1",
+"Mathilde Falch",
+"Michael Falch"
+]
 },
 {
 "artist": "Stygg Kollektiv",
@@ -5906,7 +6113,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://alicecph.com/content/uploads/2026/11/Baba-Stiltz-by-Elsa-Hammaren_1-e1793715130236.jpg",
-"th": null
+"th": null,
+"rel": [
+"Holy Tongue"
+]
 },
 {
 "artist": "Babylove and The Van Dangos",
@@ -5954,7 +6164,17 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/ko1p4rjk/event_33190.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Emil Kruse",
+"Bette",
+"Alex Vargas",
+"Fallulah",
+"Tina Dickow",
+"Andreas Odbjerg",
+"eee gee",
+"Mekdes"
+]
 },
 {
 "artist": "Jacob Fischer Quartet feat. Zier Romme Larsen",
@@ -6266,7 +6486,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6a60898168738792c1b30649_70166x9933px_Poster%20A1-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tony Ann",
+"Ludovico Einaudi"
+]
 },
 {
 "artist": "Music House Brønshøj: John Jones, Ray Cooper & Al Scott",
@@ -6314,7 +6538,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ae46c11b3475c17e0d524a1_NoahGundersen_Bellingham2026_SattvaPhoto_A7407414-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Joshua Radin",
+"Marc Scibilia"
+]
 },
 {
 "artist": "Testmann Jazz",
@@ -6459,7 +6687,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_MICO_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Haiden Henderson"
+]
 },
 {
 "artist": "Moyka (NO)",
@@ -6483,7 +6714,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://rust.dk/wp-content/uploads/2026/10/2027.01.27-Moyka-Poster-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Holly Humberstone"
+]
 },
 {
 "artist": "Sourdure FR + Tropico del Cancer DK",
@@ -6507,7 +6741,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://alicecph.com/content/uploads/2026/12/Sourdure-scaled.jpeg",
-"th": "https://alicecph.com/content/uploads/2026/12/Sourdure-768x576.jpeg"
+"th": "https://alicecph.com/content/uploads/2026/12/Sourdure-768x576.jpeg",
+"rel": [
+"Pigeon"
+]
 },
 {
 "artist": "Bo Møller Hammond trio",
@@ -6555,7 +6792,13 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/456ef7b0__DSF3691_webres.png?itok=LHvfkCfi",
-"th": null
+"th": null,
+"rel": [
+"Protomartyr",
+"Iceage",
+"Rhododendron",
+"Getdown Services"
+]
 },
 {
 "artist": "Balloh & Ajay7",
@@ -6701,7 +6944,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/690864b1372472e4f7c47a70_boevers_insta-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Thomas Buttenschøn",
+"Danser Med Drenge",
+"Juncker"
+]
 },
 {
 "artist": "FLAIR – EP RELEASE (support: Altid.Marcus)",
@@ -6821,7 +7069,15 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Elsked.jpg",
-"th": null
+"th": null,
+"rel": [
+"Emil Kruse",
+"Tomas Høffding",
+"Lea Romea",
+"Rune Rask",
+"Barselona",
+"Marcus.wav"
+]
 },
 {
 "artist": "Caleb Caudle (USA)",
@@ -6908,12 +7164,12 @@ let D=[
 "url": "https://brugbyen.kk.dk/det-sker/purpur",
 "id": "b08df12da6",
 "q": "Purpur",
-"listeners": 325,
-"fans": 325,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 134693,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/WEB%2520%252B%2520BILLETTO_2_0.png.avif?itok=7o9JIx8Z",
@@ -7015,6 +7271,16 @@ let D=[
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ae05e584f444a427b3f2712_Brimheim%20-%20My%20Collection%20Main%20photo%20by%20Jasko%20Bobar%20%40jaskobobar%20RGB%20-%20web-p-800.jpg",
 "th": null,
+"rel": [
+"School of X",
+"Smag På Dig Selv",
+"eee gee",
+"moi Caprice",
+"Lucky Lo",
+"Rigmor",
+"Knægt",
+"Mikael Simpson"
+],
 "waitlist": true
 },
 {
@@ -7135,7 +7401,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/10/Undergang-Aldrig-i-livet-promo-3-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/10/Undergang-Aldrig-i-livet-promo-3-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/10/Undergang-Aldrig-i-livet-promo-3-768x512.jpg",
+"rel": [
+"Cannibal Corpse"
+]
 },
 {
 "artist": "VEGAs Udvalgte 2027",
@@ -7207,7 +7476,15 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Elsked.jpg",
-"th": null
+"th": null,
+"rel": [
+"Emil Kruse",
+"Tomas Høffding",
+"Lea Romea",
+"Rune Rask",
+"Barselona",
+"Marcus.wav"
+]
 },
 {
 "artist": "LOUISE BRÜEL BAND",
@@ -7376,7 +7653,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "2026-12-01",
 "img": "https://kbhallen.dk/site/assets/files/5011/4201998d_bfmv_press_photo_2.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Five Finger Death Punch"
+]
 },
 {
 "artist": "ARSENIK FESTIVAL VOL II: G-ANX + DETESTATION + SKITSYSTEM + VICIOUS IRENE + AGRIMONIA + PISTOL PISTOL PISTOL + HEAVY BLEEDING",
@@ -7545,7 +7825,11 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/09/DawnOfDemise_web-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/09/DawnOfDemise_web-768x543.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/09/DawnOfDemise_web-768x543.jpg",
+"rel": [
+"Cannibal Corpse",
+"Revocation"
+]
 },
 {
 "artist": "Marcus.wav",
@@ -7555,7 +7839,7 @@ let D=[
 "price_min": 275,
 "price_max": 275,
 "price_text": "275 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/marcus-wav",
 "id": "fbc98bc278",
@@ -7565,11 +7849,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 77091802,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/69f9d5918bac8baa1585ec32_F1000010-2-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Andreas Odbjerg",
+"Fenja",
+"Fríða Saiya",
+"Skinz",
+"Kedde",
+"Mads Christian",
+"Drew Sycamore",
+"Elsked"
+]
 },
 {
 "artist": "Mekdes",
@@ -7593,7 +7887,15 @@ let D=[
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318042863200955/mekdes-pressefoto.jpg?width=1024&height=512&format=jpg&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Jada",
+"Daniel Schulz",
+"Bathsheba",
+"Bette",
+"Calby",
+"Carlina de Place"
+]
 },
 {
 "artist": "Napoleon Solo",
@@ -7608,12 +7910,12 @@ let D=[
 "url": "https://bartofstation.dk/#program",
 "id": "cffd216833",
 "q": "Napoleon Solo",
-"listeners": 5297,
-"fans": 5297,
-"pic": "https://cdn-images.dzcdn.net/images/artist/5dabb86a7e70c847476c3b34ab6bc5c5/250x250-000000-80-0-0.jpg",
-"deal": true,
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
 "spotify_id": null,
-"deezer_id": 332659,
+"deezer_id": null,
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://bartofstation.dk/wp-content/uploads/2026/11/IMG_0304.jpeg",
@@ -7641,7 +7943,17 @@ let D=[
 "area": "Frederiksberg",
 "seen": "2026-12-01",
 "img": "https://falkonersalen.dk/wp-content/uploads/2025/12/16x9-patina-pressefoto-november-2025-min-1.jpg",
-"th": "https://falkonersalen.dk/wp-content/uploads/2025/12/16x9-patina-pressefoto-november-2025-min-1-768x432.jpg"
+"th": "https://falkonersalen.dk/wp-content/uploads/2025/12/16x9-patina-pressefoto-november-2025-min-1-768x432.jpg",
+"rel": [
+"Andreas Odbjerg",
+"Hugorm",
+"Bogfinkevej",
+"Zar Paulo",
+"Barselona",
+"Fabräk",
+"Kalaset",
+"Østen"
+]
 },
 {
 "artist": "RUST In Peace: Wasted (support: Exelerate)",
@@ -7713,7 +8025,15 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Elsked.jpg",
-"th": null
+"th": null,
+"rel": [
+"Emil Kruse",
+"Tomas Høffding",
+"Lea Romea",
+"Rune Rask",
+"Barselona",
+"Marcus.wav"
+]
 },
 {
 "artist": "Jeppe Zacho Quartet",
@@ -7809,7 +8129,10 @@ let D=[
 "area": "Lyngby",
 "seen": "",
 "img": "https://templet.dk/content/uploads/2026/06/web-tigeroak.png",
-"th": "https://templet.dk/content/uploads/2026/06/web-tigeroak-768x399.png"
+"th": "https://templet.dk/content/uploads/2026/06/web-tigeroak-768x399.png",
+"rel": [
+"Madison McFerrin"
+]
 },
 {
 "artist": "TOO MANY ZOOZ",
@@ -7955,7 +8278,11 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/WEB%2520%252B%2520BILLETTO_2_4.png.avif?itok=Bw6mC06F",
-"th": null
+"th": null,
+"rel": [
+"Snuggle",
+"Smag På Dig Selv"
+]
 },
 {
 "artist": "Sebastian & Lis – Tiderne Skifter",
@@ -8134,7 +8461,7 @@ let D=[
 "price_min": 275,
 "price_max": 275,
 "price_text": "275 kr. inkl. gebyr",
-"genre": "jazz",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/knud-romer-mikael-k-2",
 "id": "63364a8d3f",
@@ -8144,7 +8471,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 428379951,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/69845a60150f6c97cd90d9b5_KnudRomerOgMikaelK_A3_PR_Hori-p-800.jpeg",
@@ -8331,12 +8658,12 @@ let D=[
 "url": "https://ab-b.dk/k/saint-just/",
 "id": "9df2bf085f",
 "q": "Saint Just",
-"listeners": 42,
-"fans": 42,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 319319,
+"deezer_id": null,
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/SaintJust_DRIPPING_web.jpg",
@@ -8389,7 +8716,14 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a8bfb4d0e0882c34e1a8e86_Silje_Propeller-1-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Diana Krall",
+"Judith Owen",
+"Stacey Kent",
+"Kurt Elling",
+"Cæcilie Norby"
+]
 },
 {
 "artist": "TWO DOOR CINEMA CLUB",
@@ -8413,7 +8747,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "2026-12-01",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/04/tdcc-3096x2477-v1-1-e1776676863233.jpg",
-"th": "https://falkonersalen.dk/wp-content/uploads/2026/04/tdcc-3096x2477-v1-1-e1776676863233-768x462.jpg"
+"th": "https://falkonersalen.dk/wp-content/uploads/2026/04/tdcc-3096x2477-v1-1-e1776676863233-768x462.jpg",
+"rel": [
+"Kakkmaddafakka"
+]
 },
 {
 "artist": "The Mary Wallopers",
@@ -8437,7 +8774,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_TheMaryWallopers_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Ye Vagabonds"
+]
 },
 {
 "artist": "Timm Mehli",
@@ -8726,6 +9066,11 @@ let D=[
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac61aa6cf7aa0d356a5dadd_GENERAL%20USE%20OR%20PRESS%20EXCLUSIVE%20-%20KasiaWozniak_Beth_Orton_030_R-2-p-800.jpg",
 "th": null,
+"rel": [
+"Heather Nova",
+"Kevin Morby",
+"Tindersticks"
+],
 "waitlist": true
 },
 {
@@ -8918,7 +9263,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_EeeGee_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Brimheim",
+"Emma Sehested Høeg",
+"Smag På Dig Selv",
+"School of X",
+"Lucky Lo",
+"Tomas Høffding",
+"Barselona",
+"Calby"
+]
 },
 {
 "artist": "SKLOSS",
@@ -8942,7 +9297,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/TVofyD7zC9nGtbDY.jpg?itok=du0JaNJ5",
-"th": null
+"th": null,
+"rel": [
+"Slomosa"
+]
 },
 {
 "artist": "ROCK SENSATION – THE CONTRACT",
@@ -9058,7 +9416,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 1029585,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://cdn.tivoli.dk/media/oqqjw3dz/the-tribute-to-abba_1920x800.jpg?height=450&width=800&format=jpeg&quality=75",
@@ -9110,7 +9468,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/Kopia-av-BoyWithApple-FLekenstam-2025-6-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/11/Kopia-av-BoyWithApple-FLekenstam-2025-6-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/11/Kopia-av-BoyWithApple-FLekenstam-2025-6-768x512.jpg",
+"rel": [
+"Malcolm Todd"
+]
 },
 {
 "artist": "David Miilmann Group",
@@ -9158,7 +9519,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6abe0778e2663e7601b7b266_cover%20picture%20for%20posters-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Svaneborg Kardyb",
+"Hvalfugl"
+]
 },
 {
 "artist": "Metro-Line: Prompte + David Atlander + 4Gramz",
@@ -9327,6 +9692,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_EeeGee_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Brimheim",
+"Emma Sehested Høeg",
+"Smag På Dig Selv",
+"School of X",
+"Lucky Lo",
+"Tomas Høffding",
+"Barselona",
+"Calby"
+],
 "waitlist": true
 },
 {
@@ -9352,6 +9727,9 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_MadraSalach_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Getdown Services"
+],
 "waitlist": true
 },
 {
@@ -9376,7 +9754,12 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/SHEVA-KAFAI-PRIMITIVE-RING-26%401x_1.jpg?itok=RYSSe8wp",
-"th": null
+"th": null,
+"rel": [
+"Getdown Services",
+"Protomartyr",
+"Rhododendron"
+]
 },
 {
 "artist": "Sara Oschlag",
@@ -9592,7 +9975,12 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/09/DSC02940-kopi.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/09/DSC02940-kopi-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/09/DSC02940-kopi-768x512.jpg",
+"rel": [
+"Two Door Cinema Club",
+"Rikas",
+"School of X"
+]
 },
 {
 "artist": "Maria Dybbroe // Caktus",
@@ -9660,7 +10048,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1202358,
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318046390225983/kredit_-rita-blue-fb.jpg?width=1024&height=512&format=jpg&mode=crop",
@@ -9698,7 +10086,7 @@ let D=[
 "price_min": 250,
 "price_max": 250,
 "price_text": "250 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/rayne-waters",
 "id": "713312f08e",
@@ -9708,7 +10096,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 259785941,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a913db28693431702da40e3_RW-2026-1351%20a-1-1-16x9-p-800.jpg",
@@ -9809,6 +10197,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_EeeGee_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Brimheim",
+"Emma Sehested Høeg",
+"Smag På Dig Selv",
+"School of X",
+"Lucky Lo",
+"Tomas Høffding",
+"Barselona",
+"Calby"
+],
 "waitlist": true
 },
 {
@@ -9833,7 +10231,17 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/komiuwx5/event_33865.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Bette",
+"Barselona",
+"Emma Sehested Høeg",
+"Zar Paulo",
+"Alex Vargas",
+"Jada",
+"Andreas Odbjerg",
+"Mekdes"
+]
 },
 {
 "artist": "AFSKUM",
@@ -10025,7 +10433,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Signs-of-the-Swarm-Promo-by-Alberto-Villalobos-3-e1788772409460.jpg",
-"th": null
+"th": null,
+"rel": [
+"Whitechapel"
+]
 },
 {
 "artist": "The Original: Wiener Johann Strauss Konzert-Gala",
@@ -10121,7 +10532,11 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://rust.dk/wp-content/uploads/2026/10/2027.02.07-Chris-Brain-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"The Tallest Man On Earth",
+"Ryley Walker"
+]
 },
 {
 "artist": "Etenesh Wassié ET/FR",
@@ -10141,7 +10556,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 83894,
+"deezer_id": null,
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://alicecph.com/content/uploads/2026/10/EteneshWassie-e1795774653565.jpg",
@@ -10169,7 +10584,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_SvartRidaÌ_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"This Is Lorelei",
+"Hudson Freeman"
+]
 },
 {
 "artist": "Jamsession – Andreas Toftemark, Rune Fog-Nielsen & Andreas Svendsen",
@@ -10217,7 +10636,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_VanishingTwin_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Holy Tongue"
+]
 },
 {
 "artist": "Angry Cat Præsenterer: Johnny Dynamite",
@@ -10314,7 +10736,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Dirty-Honey-e1789979753874.jpg",
-"th": null
+"th": null,
+"rel": [
+"Greta Van Fleet"
+]
 },
 {
 "artist": "Pete Roth Trio (UK)",
@@ -10362,7 +10787,11 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/catch-your-breath-1-e1780397658269.jpg",
-"th": null
+"th": null,
+"rel": [
+"Siamese",
+"Melrose Avenue"
+]
 },
 {
 "artist": "Big Apple Big Band",
@@ -10434,7 +10863,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Meltt_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Jadu Heart"
+]
 },
 {
 "artist": "Thee Marloes (ID)",
@@ -10458,7 +10890,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://rust.dk/wp-content/uploads/2026/10/2027.02.09-Thee-Marloes-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Jordan Rakei"
+]
 },
 {
 "artist": "Vinterjazz 27. Fat Tuesday/Mardi Gras Jam w. Dusty Rag Jazz Band",
@@ -10554,7 +10989,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://mojo.dk/images/com_eventbooking/Mike%20Zito%202025.jpg",
-"th": null
+"th": null,
+"rel": [
+"Thorbjørn Risager & The Black Tornado"
+]
 },
 {
 "artist": "Kwamie Liv – forår 2027",
@@ -10602,7 +11040,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://static.wixstatic.com/media/0171dd_aa06ad01c0e14024bfdfbb5933fb26f8~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/musvit3_SQ.jpg",
-"th": null
+"th": null,
+"rel": [
+"Mansur Brown"
+]
 },
 {
 "artist": "Miriam Mandipira Kvartet feat. Kjeld Lauritsen, Per Gade & Esben Laub",
@@ -10722,7 +11163,12 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://rust.dk/wp-content/uploads/2026/11/2027.02.10-Yonaka-Feed-scaled.png",
-"th": null
+"th": null,
+"rel": [
+"Romes",
+"Palaye Royale",
+"Dead Poet Society"
+]
 },
 {
 "artist": "ibens",
@@ -10732,7 +11178,7 @@ let D=[
 "price_min": 300,
 "price_max": 300,
 "price_text": "300 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": true,
 "url": "https://www.hotelcecil.dk/datoer/ibens",
 "id": "265f9b329f",
@@ -10742,11 +11188,18 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1497031,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6989b3cc39d7fa186dd89c69_HotelCecil_2027.02.10_Ibens_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Juncker",
+"One Two",
+"Love Shop",
+"Nikolaj og Piloterne"
+]
 },
 {
 "artist": "Michele Ribeiro",
@@ -10910,11 +11363,15 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 257196562,
+"deezer_id": null,
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/01%2520Painted%2520Vein%2520by%2520explorateur_0.jpg.avif?itok=tgMjrGyE",
-"th": null
+"th": null,
+"rel": [
+"Lone Assembly",
+"Black Doldrums"
+]
 },
 {
 "artist": "Viotti, Ravel & Strauss",
@@ -11093,7 +11550,7 @@ let D=[
 "price_min": 300,
 "price_max": 300,
 "price_text": "300 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": true,
 "url": "https://www.hotelcecil.dk/datoer/ibens-2",
 "id": "41884498ee",
@@ -11103,11 +11560,18 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1497031,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6989b3cc39d7fa186dd89c69_HotelCecil_2027.02.10_Ibens_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Juncker",
+"One Two",
+"Love Shop",
+"Nikolaj og Piloterne"
+]
 },
 {
 "artist": "t0ni (IT/AU)",
@@ -11180,6 +11644,9 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/11/1920x1080-1-1.png",
 "th": "https://falkonersalen.dk/wp-content/uploads/2026/11/1920x1080-1-1-768x432.png",
+"rel": [
+"Rickie Lee Jones"
+],
 "waitlist": true
 },
 {
@@ -11214,17 +11681,17 @@ let D=[
 "price_min": 150,
 "price_max": 170,
 "price_text": "Forsalg 150 kr. Dørsalg 170 kr.",
-"genre": "pop",
+"genre": "soul/funk",
 "sold_out": false,
 "url": "https://brugbyen.kk.dk/det-sker/eli",
 "id": "bb6bbebd46",
 "q": "Eli",
-"listeners": 2394,
-"fans": 2394,
-"pic": "https://cdn-images.dzcdn.net/images/artist/d41d8cd98f00b204e9800998ecf8427e/250x250-000000-80-0-0.jpg",
+"listeners": 11,
+"fans": 11,
+"pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 14530809,
+"deezer_id": 159222552,
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/PHOTO%2520BY%2520JASMINE%2520AMBER%2520%25281%2529.JPG.avif?itok=XIz9bffh",
@@ -11276,7 +11743,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://rust.dk/wp-content/uploads/2026/11/Copenhagen-Keywest-4_5-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Marc Scibilia"
+]
 },
 {
 "artist": "Viotti, Ravel & Strauss",
@@ -11344,7 +11814,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 4499989,
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://bartofstation.dk/wp-content/uploads/2026/11/Billede-4.jpeg",
@@ -11468,7 +11938,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a27c0203a893bccd453882a_849d75d4_2025-AUG-30-MELROSE%20AVENUE-PRESS-SYD-GALLERY-2475-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Catch Your Breath"
+]
 },
 {
 "artist": "Nix & The Nothings",
@@ -11488,7 +11961,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 148712682,
+"deezer_id": null,
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/NixCOT-5-scaled.jpg",
@@ -11507,12 +11980,12 @@ let D=[
 "url": "https://brugbyen.kk.dk/det-sker/showtime",
 "id": "a54a42cbb8",
 "q": "Showtime",
-"listeners": 900,
-"fans": 900,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 123375,
+"deezer_id": null,
 "area": "Frederiksberg",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/1%2520Poster%2520for%2520website.png.avif?itok=uogG2QYA",
@@ -11588,7 +12061,12 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Elder-kvadrat-scaled.jpg",
-"th": null
+"th": null,
+"rel": [
+"King Buffalo",
+"Slomosa",
+"Uncle Acid & The Deadbeats"
+]
 },
 {
 "artist": "Jasper Høiby’s 3Elements UK/DK/ES",
@@ -11636,7 +12114,17 @@ let D=[
 "area": "Frederiksberg",
 "seen": "2026-12-01",
 "img": "https://kbhallen.dk/site/assets/files/5007/jb-arenafilm27_prismic.1648x863.png",
-"th": null
+"th": null,
+"rel": [
+"Jacob Dinesen",
+"Mads Langer",
+"Alex Vargas",
+"Tina Dickow",
+"Drew Sycamore",
+"Andreas Odbjerg",
+"Emma Winther",
+"Isam B"
+]
 },
 {
 "artist": "Peter Marott",
@@ -11684,7 +12172,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/LPD1_credit_Michael_McGrath.jpg?itok=3v7G7Xdx",
-"th": null
+"th": null,
+"rel": [
+"The Chameleons"
+]
 },
 {
 "artist": "jigitz",
@@ -11708,7 +12199,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/5osjvwrn/event_35280.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Jersey"
+]
 },
 {
 "artist": "Muskila + Simona Abdallah",
@@ -11780,7 +12274,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": null,
-"th": null
+"th": null,
+"rel": [
+"Heather Nova"
+]
 },
 {
 "artist": "Danmarks Underholdningsorkester hylder Kim Larsen",
@@ -11872,7 +12369,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 92295932,
+"deezer_id": null,
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Album%2520Cover%2520w%2520Title-%2520%2528Kristen%2520Finn%2529.jpg.avif?itok=YvfFae_s",
@@ -11972,7 +12469,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/2027_Kalender_Lowly-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Warhaus"
+]
 },
 {
 "artist": "Marius Neset Quintet",
@@ -12164,7 +12664,11 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/09/Warhaus_1-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/09/Warhaus_1-768x432.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/09/Warhaus_1-768x432.jpg",
+"rel": [
+"Kevin Morby",
+"Lowly"
+]
 },
 {
 "artist": "ibens",
@@ -12174,7 +12678,7 @@ let D=[
 "price_min": 300,
 "price_max": 300,
 "price_text": "300 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/ibens-3",
 "id": "8c56f7852a",
@@ -12184,11 +12688,18 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1497031,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6989b3cc39d7fa186dd89c69_HotelCecil_2027.02.10_Ibens_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Juncker",
+"One Two",
+"Love Shop",
+"Nikolaj og Piloterne"
+]
 },
 {
 "artist": "A Good Year",
@@ -12212,7 +12723,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/A-Good-Year-e1791295898903.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tiffi M"
+]
 },
 {
 "artist": "Fini Sings",
@@ -12260,7 +12774,11 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://alicecph.com/content/uploads/2026/11/3-_Fmq3Q-scaled.jpg",
-"th": "https://alicecph.com/content/uploads/2026/11/3-_Fmq3Q-768x447.jpg"
+"th": "https://alicecph.com/content/uploads/2026/11/3-_Fmq3Q-768x447.jpg",
+"rel": [
+"Vanishing Twin",
+"Baba Stiltz"
+]
 },
 {
 "artist": "JOHNNY HEFTY & JØDEN",
@@ -12476,7 +12994,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Clap_Your_Hands_Say_Yeah_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Flaming Lips",
+"The Brian Jonestown Massacre"
+]
 },
 {
 "artist": "Mads Christian",
@@ -12500,7 +13022,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ad217c17fb35a4aae9584e3_Hotel%20Cecil%202027%20Mads%20Christian%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Andreas Odbjerg",
+"Asger",
+"Sofie1998",
+"Anna David",
+"Ida Just",
+"Gobs",
+"Rosa",
+"Svea S"
+]
 },
 {
 "artist": "Malcolm Todd",
@@ -12524,7 +13056,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "2026-12-01",
 "img": "https://kbhallen.dk/site/assets/files/4999/static_ln-carousel-desktop_1920x1080_malcolmtodd_2027_photo.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Boy With Apple"
+]
 },
 {
 "artist": "Masego",
@@ -12548,7 +13083,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Masego_2027-1-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Jorja Smith"
+]
 },
 {
 "artist": "Slomosa",
@@ -12573,6 +13111,11 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Slomosa.jpg",
 "th": null,
+"rel": [
+"Elder",
+"King Buffalo",
+"Skloss"
+],
 "waitlist": true
 },
 {
@@ -12597,7 +13140,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://alicecph.com/content/uploads/2026/12/feeo_-_Press_Pic_1__credit__Ciara_Reddy_.jpg",
-"th": "https://alicecph.com/content/uploads/2026/12/feeo_-_Press_Pic_1__credit__Ciara_Reddy_-768x542.jpg"
+"th": "https://alicecph.com/content/uploads/2026/12/feeo_-_Press_Pic_1__credit__Ciara_Reddy_-768x542.jpg",
+"rel": [
+"Snuggle"
+]
 },
 {
 "artist": "Jamsession – Janus Templeton, Martin Schack & Kristor Brødsgaard",
@@ -12813,7 +13359,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/dagny.jpg",
-"th": null
+"th": null,
+"rel": [
+"Florrie"
+]
 },
 {
 "artist": "Danmarks Underholdningsorkester hylder Kim Larsen",
@@ -12885,7 +13434,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/06/Tarja_Frisson_Live_2027_poster_foto-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/06/Tarja_Frisson_Live_2027_poster_foto-768x1086.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/06/Tarja_Frisson_Live_2027_poster_foto-768x1086.jpg",
+"rel": [
+"Within Temptation"
+]
 },
 {
 "artist": "Tube Alloys",
@@ -13102,7 +13654,11 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://dynamicmedia.livenationinternational.com/t/z/a/0d1a19c9-5f9b-4d3c-a2f6-608844c6daef.jpg",
-"th": "https://dynamicmedia.livenationinternational.com/t/z/a/0d1a19c9-5f9b-4d3c-a2f6-608844c6daef.jpg?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/t/z/a/0d1a19c9-5f9b-4d3c-a2f6-608844c6daef.jpg?width=800",
+"rel": [
+"In Flames",
+"Bullet For My Valentine"
+]
 },
 {
 "artist": "TX2",
@@ -13126,7 +13682,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/TX2.jpg",
-"th": null
+"th": null,
+"rel": [
+"Palaye Royale"
+]
 },
 {
 "artist": "Vinterjazz 27. Jam Session – Tornemark & HP featuring…",
@@ -13222,7 +13781,10 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/Sally%20Dige%2001_Photo%20by%20Anni%20Porrasm%C3%A4ki%20%281%29.jpg?itok=tw9OFISc",
-"th": null
+"th": null,
+"rel": [
+"Traitrs"
+]
 },
 {
 "artist": "Vinterjazz Jam Session",
@@ -13285,12 +13847,12 @@ let D=[
 "url": "https://brugbyen.kk.dk/det-sker/maline",
 "id": "7ee318bdf7",
 "q": "Maline",
-"listeners": 67,
-"fans": 67,
+"listeners": 12,
+"fans": 12,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 318177661,
+"deezer_id": 244249712,
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Maline_foto_af_magnus_munk_t%25C3%25A6kker-1.jpg.avif?itok=_MFUUYBD",
@@ -13366,7 +13928,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Hudson-Freeman_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"This Is Lorelei",
+"Greg Freeman",
+"Svart Ridå"
+]
 },
 {
 "artist": "Hvalfugl",
@@ -13390,7 +13957,11 @@ let D=[
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/09/Hjemmeside-5-1024x576.jpg",
-"th": null
+"th": null,
+"rel": [
+"Svaneborg Kardyb",
+"Girls In Airports"
+]
 },
 {
 "artist": "Mario Bakuna - Brazil in my heart",
@@ -13434,7 +14005,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 1059040,
+"deezer_id": null,
 "area": "Nørrebro",
 "seen": "2026-12-01",
 "img": "https://rust.dk/wp-content/uploads/2026/07/2027.02.18-Mary-Ocher-800x1000.png",
@@ -13510,7 +14081,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/Klaus-and-Whit-Hellfest-2022-Credit-Eve-ov-Beer-Photography-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/11/Klaus-and-Whit-Hellfest-2022-Credit-Eve-ov-Beer-Photography-768x522.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/11/Klaus-and-Whit-Hellfest-2022-Credit-Eve-ov-Beer-Photography-768x522.jpg",
+"rel": [
+"Steel Panther"
+]
 },
 {
 "artist": "Vinterjazz 27. Ryan Blotnick / Ned Ferm Group",
@@ -13607,6 +14181,16 @@ let D=[
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6afadcecb091c2c1da4cc35e_MS%20%C3%86terdr%C3%B8m%20Hotel%20Cecil%202027%20_1920%20x%201080-p-800.jpeg",
 "th": null,
+"rel": [
+"Bisse",
+"Claus Hempler",
+"Turboweekend",
+"Lucky Lo",
+"Love Shop",
+"Tina Dickow",
+"moi Caprice",
+"Brimheim"
+],
 "waitlist": true
 },
 {
@@ -13656,7 +14240,12 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/WEB%2520%252B%2520BILLETTO_3_1.png.avif?itok=J4Nax8yL",
-"th": null
+"th": null,
+"rel": [
+"Astrid Engberg",
+"Jaleesa",
+"Tigeroak"
+]
 },
 {
 "artist": "Bloodred Hourglass",
@@ -13801,7 +14390,14 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Snuggle_2026-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Pumpegris",
+"Fine",
+"shinyhunt",
+"Chanel Beads",
+"feeo"
+]
 },
 {
 "artist": "Søren Andersen",
@@ -14041,7 +14637,14 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/lillefucker.PNG?itok=Bng8jFzl",
-"th": null
+"th": null,
+"rel": [
+"wicky",
+"Artigeardit",
+"Noah Carter",
+"Mas",
+"Wesmo"
+]
 },
 {
 "artist": "Mikael Simpson",
@@ -14066,6 +14669,16 @@ let D=[
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6afadcecb091c2c1da4cc35e_MS%20%C3%86terdr%C3%B8m%20Hotel%20Cecil%202027%20_1920%20x%201080-p-800.jpeg",
 "th": null,
+"rel": [
+"Bisse",
+"Claus Hempler",
+"Turboweekend",
+"Lucky Lo",
+"Love Shop",
+"Tina Dickow",
+"moi Caprice",
+"Brimheim"
+],
 "waitlist": true
 },
 {
@@ -14148,7 +14761,7 @@ let D=[
 "price_min": 480,
 "price_max": 480,
 "price_text": "480 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.brementeater.dk/datoer/nydonsk",
 "id": "cfcde43233",
@@ -14158,7 +14771,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 7037139,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6ad0c9b9bd60c8f4d4333448_nydonsk_pressefoto-p-800.png",
@@ -14259,6 +14872,9 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/05/Amble-2026-Press-Shot-web.jpg",
 "th": "https://ab-b.dk/wp-content/uploads/2026/05/Amble-2026-Press-Shot-web-768x432.jpg",
+"rel": [
+"Marc Scibilia"
+],
 "waitlist": true
 },
 {
@@ -14379,7 +14995,17 @@ let D=[
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318095562691916/17705417_tb_2027.png?width=1024&height=512&format=png&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Sys Bjerre",
+"Bo Evers",
+"Michael Falch",
+"Humleridderne",
+"Katinka",
+"Johnny Deluxe",
+"MC Einar",
+"Moonjam"
+]
 },
 {
 "artist": "Vinterjazz: Delphine Joussein CALAMITY + Npaksji",
@@ -14524,6 +15150,16 @@ let D=[
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6afadcecb091c2c1da4cc35e_MS%20%C3%86terdr%C3%B8m%20Hotel%20Cecil%202027%20_1920%20x%201080-p-800.jpeg",
 "th": null,
+"rel": [
+"Bisse",
+"Claus Hempler",
+"Turboweekend",
+"Lucky Lo",
+"Love Shop",
+"Tina Dickow",
+"moi Caprice",
+"Brimheim"
+],
 "waitlist": true
 },
 {
@@ -14692,7 +15328,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/03/1.whitechapel_2024_Alex_Morgan_grave_1-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/03/1.whitechapel_2024_Alex_Morgan_grave_1-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/03/1.whitechapel_2024_Alex_Morgan_grave_1-768x512.jpg",
+"rel": [
+"Signs of the Swarm"
+]
 },
 {
 "artist": "BLAST",
@@ -14702,17 +15341,17 @@ let D=[
 "price_min": 250,
 "price_max": 250,
 "price_text": "250 kr.",
-"genre": "elektronisk",
+"genre": "jazz",
 "sold_out": false,
 "url": "https://bartofstation.dk/#program",
 "id": "b841225e3d",
 "q": "Blast",
-"listeners": 2100,
-"fans": 2100,
-"pic": "https://cdn-images.dzcdn.net/images/artist/821c2210ef67cc47cddce622f2e17756/250x250-000000-80-0-0.jpg",
+"listeners": null,
+"fans": null,
+"pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 263735,
+"deezer_id": null,
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://bartofstation.dk/wp-content/uploads/2023/12/Blast-scaled.jpeg",
@@ -14788,7 +15427,13 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6adf20a8ee94799821f0ee7d_JoshuaRadin_SonyHallAndrewJMauney2-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Passenger",
+"Noah Gundersen",
+"Brandi Carlile",
+"Marc Scibilia"
+]
 },
 {
 "artist": "Michael Learns To Rock – MLTR | DK 2027",
@@ -14812,7 +15457,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/3wzf4pcg/event_35185.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Ronan Keating"
+]
 },
 {
 "artist": "Westside Gunn",
@@ -14932,7 +15580,14 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/1glf2od0/event_35189.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Iron & Wine",
+"Ye Vagabonds",
+"Chris Brain",
+"José González",
+"Kevin Morby"
+]
 },
 {
 "artist": "Ævestaden (NO/SE)",
@@ -14980,7 +15635,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_FrozenSoul_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Revocation",
+"Illdisposed",
+"Hemelbestormer"
+]
 },
 {
 "artist": "Vinterjazz: Songs We Carry",
@@ -15196,7 +15856,12 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/ppfde1gw/event_34181.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"June McDoom",
+"Kevin Morby",
+"Ye Vagabonds"
+]
 },
 {
 "artist": "Vinterjazz: Anouar Brahem (TN) – After the Last Sky",
@@ -15244,7 +15909,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_EivÃ¸r_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Kalandra"
+]
 },
 {
 "artist": "Everybody's Talking",
@@ -15254,7 +15922,7 @@ let D=[
 "price_min": 320,
 "price_max": 320,
 "price_text": "320 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": true,
 "url": "https://www.hotelcecil.dk/datoer/everybodys-talking",
 "id": "cb07033342",
@@ -15264,7 +15932,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1569490,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a8fed050b31f24d3c092d3a_EverybodysTalking_2026_PR_Vert-p-800.jpeg",
@@ -15316,7 +15984,11 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/09/UA-27-HORIZ-Creditx3a-Karin-Hunt-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/09/UA-27-HORIZ-Creditx3a-Karin-Hunt-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/09/UA-27-HORIZ-Creditx3a-Karin-Hunt-768x512.jpg",
+"rel": [
+"Elder",
+"King Buffalo"
+]
 },
 {
 "artist": "Veronika Rud",
@@ -15460,7 +16132,14 @@ let D=[
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Protomartyr-e1784017963491.jpg",
-"th": null
+"th": null,
+"rel": [
+"Gilla Band",
+"Iceage",
+"Primitive Ring",
+"Rhododendron",
+"Diiv"
+]
 },
 {
 "artist": "Vinterjazz Jam Session",
@@ -15556,7 +16235,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/epjlbc5l/event_35619.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Levi.Sct"
+]
 },
 {
 "artist": "BIG WETT (AU)",
@@ -15605,6 +16287,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_kalender_HUGORM_2026-1200x630.jpg",
 "th": null,
+"rel": [
+"Patina",
+"Zar Paulo",
+"Fabräk",
+"Kalaset",
+"Magtens Korridorer",
+"Andreas Odbjerg",
+"Tue West",
+"Jonah Blacksmith"
+],
 "waitlist": true
 },
 {
@@ -15703,7 +16395,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://www.drkoncerthuset.dk/media/3wzf4pcg/event_35185.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Ronan Keating"
+]
 },
 {
 "artist": "Total Hip Replacement & Anyankofo DK/GH",
@@ -15776,6 +16471,16 @@ let D=[
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6afadcecb091c2c1da4cc35e_MS%20%C3%86terdr%C3%B8m%20Hotel%20Cecil%202027%20_1920%20x%201080-p-800.jpeg",
 "th": null,
+"rel": [
+"Bisse",
+"Claus Hempler",
+"Turboweekend",
+"Lucky Lo",
+"Love Shop",
+"Tina Dickow",
+"moi Caprice",
+"Brimheim"
+],
 "waitlist": true
 },
 {
@@ -15969,7 +16674,10 @@ let D=[
 "area": "Refshaleøen",
 "seen": "2026-12-01",
 "img": "https://poolen.dk/wp-content/uploads/Bellay-Kay.jpg",
-"th": null
+"th": null,
+"rel": [
+"Nessa Barrett"
+]
 },
 {
 "artist": "DR Big Band elsker Weather Report",
@@ -16019,6 +16727,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_kalender_HUGORM_2026-1200x630.jpg",
 "th": null,
+"rel": [
+"Patina",
+"Zar Paulo",
+"Fabräk",
+"Kalaset",
+"Magtens Korridorer",
+"Andreas Odbjerg",
+"Tue West",
+"Jonah Blacksmith"
+],
 "waitlist": true
 },
 {
@@ -16184,7 +16902,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 7710134,
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/10/hjemmeside-1024x576.jpg",
@@ -16275,12 +16993,12 @@ let D=[
 "url": "https://pumpehuset.dk/koncerter/utopia-3/",
 "id": "6b1a42f905",
 "q": "Utopia",
-"listeners": 9332,
-"fans": 9332,
-"pic": "https://cdn-images.dzcdn.net/images/artist/3d4f23cf2f87335ac1d40a2898356df7/250x250-000000-80-0-0.jpg",
+"listeners": null,
+"fans": null,
+"pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 64753,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "2026-12-01",
 "img": "https://pumpehuset.dk/wp-content/uploads/Utopia-front-flyer-2027.jpg",
@@ -16357,6 +17075,16 @@ let D=[
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6afadcecb091c2c1da4cc35e_MS%20%C3%86terdr%C3%B8m%20Hotel%20Cecil%202027%20_1920%20x%201080-p-800.jpeg",
 "th": null,
+"rel": [
+"Bisse",
+"Claus Hempler",
+"Turboweekend",
+"Lucky Lo",
+"Love Shop",
+"Tina Dickow",
+"moi Caprice",
+"Brimheim"
+],
 "waitlist": true
 },
 {
@@ -16647,7 +17375,16 @@ let D=[
 "area": "Lyngby",
 "seen": "",
 "img": "https://templet.dk/content/uploads/2026/11/web_-1.png",
-"th": "https://templet.dk/content/uploads/2026/11/web_-1-768x399.png"
+"th": "https://templet.dk/content/uploads/2026/11/web_-1-768x399.png",
+"rel": [
+"Mattias Kolstrup",
+"Dorthe Gerlach",
+"Juncker",
+"Bye Bye Brenda",
+"Mathilde Falch",
+"Sys Bjerre",
+"Michael Falch"
+]
 },
 {
 "artist": "Claus Hempler Solo",
@@ -16768,7 +17505,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/GD-Horizontal-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/11/GD-Horizontal-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/11/GD-Horizontal-768x512.jpg",
+"rel": [
+"Party Cannon"
+]
 },
 {
 "artist": "HUGORM",
@@ -16793,6 +17533,16 @@ let D=[
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_kalender_HUGORM_2026-1200x630.jpg",
 "th": null,
+"rel": [
+"Patina",
+"Zar Paulo",
+"Fabräk",
+"Kalaset",
+"Magtens Korridorer",
+"Andreas Odbjerg",
+"Tue West",
+"Jonah Blacksmith"
+],
 "waitlist": true
 },
 {
@@ -16857,12 +17607,12 @@ let D=[
 "url": "https://vega.dk/event/nebulah-2027-02-27",
 "id": "d21be74983",
 "q": "Nebulah",
-"listeners": 9,
-"fans": 9,
+"listeners": 8,
+"fans": 8,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 12002414,
+"deezer_id": 315988201,
 "area": "Vesterbro",
 "seen": "2026-12-01",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_NEBULAH_2027-1200x630.jpg",
@@ -16890,7 +17640,10 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-01",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/Niarn.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/11/Niarn-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/11/Niarn-768x512.jpg",
+"rel": [
+"Ankerstjerne"
+]
 },
 {
 "artist": "På sporet af Proust – koncertfortælling med Ellen Hillingsø",
@@ -16958,7 +17711,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 7804990,
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318106920885856/beat.jpg?width=1024&height=512&format=jpg&mode=crop",
@@ -17271,7 +18024,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 137250682,
+"deezer_id": null,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Main%2520Photo%2520_0.jpg.avif?itok=8oGncu7i",
@@ -17323,7 +18076,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/DPS-STUDIO-03-705-Edit_PINK.jpg",
-"th": null
+"th": null,
+"rel": [
+"Yonaka"
+]
 },
 {
 "artist": "Sunnan",
@@ -17347,7 +18103,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Sunnan_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Dina Ögon"
+]
 },
 {
 "artist": "Vinterjazz 27. Niels Hp",
@@ -17444,6 +18203,9 @@ let D=[
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/jz0pczij/event_33836.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Ry X"
+],
 "waitlist": true
 },
 {
@@ -17468,7 +18230,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Party_Cannon+Internal_Bleeding_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Guttural Disgorge"
+]
 },
 {
 "artist": "Rikas",
@@ -17492,7 +18257,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac62f61aa1c1848194534d1_Rikas_1920x1080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Kakkmaddafakka"
+]
 },
 {
 "artist": "MONDAY JUKE JOINT w. Brett Perkins",
@@ -17588,7 +18356,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Hesse Kassel CL",
@@ -17660,7 +18438,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Sasha-Keable.jpg",
-"th": null
+"th": null,
+"rel": [
+"Jorja Smith"
+]
 },
 {
 "artist": "WISHY",
@@ -17684,7 +18465,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/25a2a8b6_Wishy%20by%20Rian%20Archer%2064%401x_1-1.jpg?itok=F7Xrreb2",
-"th": null
+"th": null,
+"rel": [
+"This Is Lorelei",
+"Greg Freeman",
+"Diiv"
+]
 },
 {
 "artist": "This Is Lorelei",
@@ -17709,6 +18495,13 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_ThisIsLorelei_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Greg Freeman",
+"Hudson Freeman",
+"Wishy",
+"Svart Ridå",
+"June McDoom"
+],
 "waitlist": true
 },
 {
@@ -17781,7 +18574,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://mojo.dk/images/com_eventbooking/Mike%20Andersen%202027%202.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Beth Hart",
+"Thorbjørn Risager & The Black Tornado"
+]
 },
 {
 "artist": "60 minutes of The Savage Rose",
@@ -17840,7 +18637,7 @@ let D=[
 "price_min": 380,
 "price_max": 380,
 "price_text": "380 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/bye-bye-brenda-2",
 "id": "501ab0466b",
@@ -17850,11 +18647,19 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 288925241,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6adb13cff6b77b429dcb8d8f_BBB_Pressebillede-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tina Dickow",
+"Drew Sycamore",
+"Sys Bjerre",
+"Chief 1",
+"Andreas Odbjerg",
+"Dorthe Gerlach"
+]
 },
 {
 "artist": "Club Coyote",
@@ -17903,6 +18708,9 @@ let D=[
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/Cooper-Alan-2026-Approved-Photo-Credit_-Curt-Simshauser-scaled.jpeg",
 "th": "https://ab-b.dk/wp-content/uploads/2026/11/Cooper-Alan-2026-Approved-Photo-Credit_-Curt-Simshauser-768x512.jpeg",
+"rel": [
+"Alexandra Kay"
+],
 "waitlist": true
 },
 {
@@ -17999,7 +18807,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Kid%20Francescoli_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Meute"
+]
 },
 {
 "artist": "Caroline Bugala/Thomas Fonnesbæk trio",
@@ -18216,7 +19027,10 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": "https://poolen.dk/wp-content/uploads/BUNT.jpg",
-"th": null
+"th": null,
+"rel": [
+"Oskar med k"
+]
 },
 {
 "artist": "Bob Rockwell Quintet - Sonny Rollins Night",
@@ -18274,7 +19088,7 @@ let D=[
 "price_min": 380,
 "price_max": 380,
 "price_text": "380 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": true,
 "url": "https://www.hotelcecil.dk/datoer/bye-bye-brenda",
 "id": "ce5896fc21",
@@ -18284,11 +19098,19 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 288925241,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6adb13cff6b77b429dcb8d8f_BBB_Pressebillede-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tina Dickow",
+"Drew Sycamore",
+"Sys Bjerre",
+"Chief 1",
+"Andreas Odbjerg",
+"Dorthe Gerlach"
+]
 },
 {
 "artist": "Fenja",
@@ -18312,7 +19134,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/fenja%2520web_0.png.avif?itok=_mbOkzwH",
-"th": null
+"th": null,
+"rel": [
+"Jada",
+"Bathsheba",
+"Marcus.wav",
+"Mads Langer",
+"Alex Vargas",
+"Drew Sycamore",
+"Andreas Odbjerg",
+"Emma Sehested Høeg"
+]
 },
 {
 "artist": "MADSEN",
@@ -18360,7 +19192,11 @@ let D=[
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318114444274189/mikeandersen_solo_fb.jpg?width=1024&height=512&format=jpg&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Beth Hart",
+"Thorbjørn Risager & The Black Tornado"
+]
 },
 {
 "artist": "Nikolaj Steen",
@@ -18384,7 +19220,13 @@ let D=[
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/11/hjemmeside-7-1024x576.jpg",
-"th": null
+"th": null,
+"rel": [
+"Søs Fenger",
+"Sys Bjerre",
+"Michael Falch",
+"Kaya Brüel"
+]
 },
 {
 "artist": "PUSTULANT FLESH + CRYPTORIUM (SE)",
@@ -18676,7 +19518,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/4955/kaleo_press_shot.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Passenger"
+]
 },
 {
 "artist": "Karsten Skovgaard Trio",
@@ -18715,12 +19560,12 @@ let D=[
 "url": "https://www.drkoncerthuset.dk/kalender/2027/lay/lay/",
 "id": "4edd91304a",
 "q": "Lay",
-"listeners": 89777,
-"fans": 89777,
-"pic": "https://cdn-images.dzcdn.net/images/artist/be911c1ac3340e1e1a6f780de11494c2/250x250-000000-80-0-0.jpg",
+"listeners": 17,
+"fans": 17,
+"pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 1644588,
+"deezer_id": 166912807,
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/jlha5u22/event_36107.jpg?mode=crop&width=1200&height=630&quality=80",
@@ -18796,7 +19641,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/10/SAXON-Promo-2023-Credit-Lea-Stephan-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/10/SAXON-Promo-2023-Credit-Lea-Stephan-768x527.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/10/SAXON-Promo-2023-Credit-Lea-Stephan-768x527.jpg",
+"rel": [
+"Bruce Dickinson"
+]
 },
 {
 "artist": "Sunbörn",
@@ -18859,12 +19707,12 @@ let D=[
 "url": "https://www.lafontaine.dk/koncerter/inside-straight/",
 "id": "87889c8b2a",
 "q": "Inside Straight",
-"listeners": 48,
-"fans": 48,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 389647,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "",
 "img": "https://www.lafontaine.dk/wp-content/uploads/2023/10/claus-1920.jpg",
@@ -18892,7 +19740,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Jersey-1.jpg",
-"th": null
+"th": null,
+"rel": [
+"jigitz"
+]
 },
 {
 "artist": "Slush Eyes",
@@ -18931,8 +19782,8 @@ let D=[
 "url": "https://www.hangaren.dk/events/20268/0822/teenagemutants-rj89a-n4bte-h7te5-4kswy-k8w24-lzzgh-3w83k-6txd2-c4wmx-373n8-ws6gr-wwp8f-y4hdh-5yz4r-r8rcy",
 "id": "2b9a659918",
 "q": "Kaufmann",
-"listeners": 42,
-"fans": 42,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
@@ -19085,7 +19936,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/09/2027.03.06-Bianca-Steck-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Naima Bock"
+]
 },
 {
 "artist": "Cæcilie Norby - duo",
@@ -19109,7 +19963,13 @@ let D=[
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318121817652229/studioportraet-med-roed-guitar.png?width=1024&height=512&format=png&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Ginne Marker",
+"Kurt Elling",
+"Silje Nergaard",
+"Stacey Kent"
+]
 },
 {
 "artist": "Emma Sehested Høeg",
@@ -19134,6 +19994,16 @@ let D=[
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/y/c/i/3b088466-e800-4fa0-8c56-a23dd8eb0a87.jpg",
 "th": "https://dynamicmedia.livenationinternational.com/y/c/i/3b088466-e800-4fa0-8c56-a23dd8eb0a87.jpg?width=800",
+"rel": [
+"eee gee",
+"Barselona",
+"Knægt",
+"Bette",
+"Carlina de Place",
+"Tomas Høffding",
+"Rigmor",
+"Andreas Odbjerg"
+],
 "waitlist": true
 },
 {
@@ -19158,7 +20028,12 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/ysac4bqw/event_35221.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Mico",
+"Nessa Barrett",
+"Emei"
+]
 },
 {
 "artist": "Junkyard Drive",
@@ -19182,7 +20057,10 @@ let D=[
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/08/hjemmeside-1-1024x576.jpg",
-"th": null
+"th": null,
+"rel": [
+"Thundermother"
+]
 },
 {
 "artist": "Katinka",
@@ -19206,7 +20084,16 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/4912/katinka_kbhallen01_danielbuchwald.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Sys Bjerre",
+"Loui Henderson",
+"Thomas Buttenschøn",
+"Ida Just",
+"Zar Paulo",
+"Humleridderne",
+"Sofie1998"
+]
 },
 {
 "artist": "Miriam Mandipira Quartet",
@@ -19240,7 +20127,7 @@ let D=[
 "price_min": 195,
 "price_max": 195,
 "price_text": "195 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/oskar-witt",
 "id": "4a9ad6321f",
@@ -19250,11 +20137,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 135753532,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6abce89ac2678fd8ec0f733a_OSkarWitt-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Olivver",
+"Smag På Dig Selv",
+"Emil Kruse",
+"Skinz",
+"Lea Romea",
+"Annika",
+"Carl Knast",
+"Thor Farlov"
+]
 },
 {
 "artist": "REZN [US] + Special Guest: Coltaine [DE]",
@@ -19449,7 +20346,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_JacobBanks_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Leon Bridges"
+]
 },
 {
 "artist": "Paula Cole (US) – THIS FIRE: 30",
@@ -19570,7 +20470,12 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/gihltrln/event_35198.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Sivert Høyem",
+"Beth Orton",
+"Editors"
+]
 },
 {
 "artist": "Hun Solo",
@@ -19739,7 +20644,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac7736e1721a00148a65324_Hotel%20Cecil%202027%20Caroline%20Henderson%20web_1920%20x%201005-2-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Kaya Brüel",
+"Dorthe Gerlach",
+"Tina Dickow"
+]
 },
 {
 "artist": "New Orleans Jam Session",
@@ -19860,7 +20770,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac7736e1721a00148a65324_Hotel%20Cecil%202027%20Caroline%20Henderson%20web_1920%20x%201005-2-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Kaya Brüel",
+"Dorthe Gerlach",
+"Tina Dickow"
+]
 },
 {
 "artist": "Chris Potter Trio feat. Matt Brewer & Kendrick Scott",
@@ -19908,7 +20823,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_kalender_Dina_Ãgon_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Sunnan",
+"Theodor",
+"Skinshape"
+]
 },
 {
 "artist": "Emei",
@@ -19932,7 +20852,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Emei_Nato_23-e1793352038917.jpg",
-"th": null
+"th": null,
+"rel": [
+"Iluka",
+"Haiden Henderson"
+]
 },
 {
 "artist": "Jam Night @ The Drop",
@@ -20096,7 +21020,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 81648312,
+"deezer_id": null,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Bluai_2026-1200x630.jpg",
@@ -20134,7 +21058,7 @@ let D=[
 "price_min": 195,
 "price_max": 195,
 "price_text": "195 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "hiphop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/fons",
 "id": "54bd19f6d2",
@@ -20144,11 +21068,19 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 49505662,
 "area": "Indre By",
 "seen": "",
 "img": null,
-"th": null
+"th": null,
+"rel": [
+"Artigeardit",
+"Noah Carter",
+"Mas",
+"Thor Farlov",
+"Wesmo",
+"wicky"
+]
 },
 {
 "artist": "Isam B – Institution (20-års jubilæumskoncert)",
@@ -20172,7 +21104,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/qgdj10l4/isam-b_2550x1275.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Dorthe Gerlach",
+"Sys Bjerre",
+"Tina Dickow",
+"Jonah Blacksmith",
+"Juncker",
+"Michael Falch",
+"Alex Vargas",
+"Calby"
+]
 },
 {
 "artist": "Rugsted, Kibsgaard og DK",
@@ -20220,7 +21162,15 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_School_of_X_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Brimheim",
+"Smag På Dig Selv",
+"Mellemblond",
+"Tomas Høffding",
+"eee gee",
+"Kakkmaddafakka"
+]
 },
 {
 "artist": "MARK EITZEL",
@@ -20244,7 +21194,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/etzel2_markholthusen%202017%20promo%20pic%202%20%281%29.jpg?itok=UrGGLReB",
-"th": null
+"th": null,
+"rel": [
+"Tindersticks"
+]
 },
 {
 "artist": "Chanpan",
@@ -20292,7 +21245,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_kalender_ROMES_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Yonaka"
+]
 },
 {
 "artist": "10 års jubilæum Vinyltroll-records / Vinyltrolden",
@@ -20509,6 +21465,14 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/GetdownServices_Hjemmeside_Kalender_2026-1200x630.jpg",
 "th": null,
+"rel": [
+"Knitting",
+"Primitive Ring",
+"Madra Salach",
+"Pigeon",
+"Diiv",
+"Gilla Band"
+],
 "waitlist": true
 },
 {
@@ -20557,7 +21521,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/11/2027.03.12-Mad-Caddies-Feed-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"The Interrupters"
+]
 },
 {
 "artist": "Michael® Starring Ben - Direct From The West End",
@@ -20797,7 +21764,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/u/z/l/28c19b7c-8a75-4d92-9c0e-24f5042da50d.jpg",
-"th": "https://dynamicmedia.livenationinternational.com/u/z/l/28c19b7c-8a75-4d92-9c0e-24f5042da50d.jpg?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/u/z/l/28c19b7c-8a75-4d92-9c0e-24f5042da50d.jpg?width=800",
+"rel": [
+"Føns",
+"Noah Carter",
+"Maluda",
+"Wesmo",
+"Mas",
+"Thor Farlov",
+"2Tiltango",
+"Lille Fucker"
+]
 },
 {
 "artist": "DR Pigekorets forår",
@@ -20846,7 +21823,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/c2gpgxje/event_35882.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"David Kushner"
+]
 },
 {
 "artist": "Kalaset",
@@ -20870,7 +21850,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/08/Pressebillede-1-Foto_-August-Vinther-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/08/Pressebillede-1-Foto_-August-Vinther-768x768.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/08/Pressebillede-1-Foto_-August-Vinther-768x768.jpg",
+"rel": [
+"Andreas Odbjerg",
+"Zar Paulo",
+"Hugorm",
+"Patina",
+"Loui Henderson",
+"Ida Just",
+"Marie Key",
+"Barselona"
+]
 },
 {
 "artist": "Kristin Korb / Jocelyn Gould / Kristian Leth",
@@ -20938,7 +21928,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 398742601,
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/11/hjemmeside-10-1024x576.jpg",
@@ -20990,7 +21980,14 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Passenger_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Brandi Carlile",
+"Joshua Radin",
+"Marc Scibilia",
+"James Blunt",
+"Kaleo"
+]
 },
 {
 "artist": "Tomode (SE)",
@@ -21183,7 +22180,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/The-Chameleons.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Legendary Pink Dots"
+]
 },
 {
 "artist": "Jamsession – Alec Haavik, Morten Ankarfeldt & Janus Templeton",
@@ -21279,7 +22279,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "DR Pigekorets forår",
@@ -21448,7 +22458,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_kalender_LumÃ¯_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Lizzy McAlpine"
+]
 },
 {
 "artist": "Marika Hackman",
@@ -21472,7 +22485,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_MarikaHackman_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Susanne Sundfør",
+"This is The Kit",
+"Bess Atwell"
+]
 },
 {
 "artist": "Atusji",
@@ -21569,7 +22587,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/09/1080_1350-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Emei"
+]
 },
 {
 "artist": "Jam Night @ The Drop",
@@ -21785,7 +22806,16 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_DanielSchulz_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Lukas Graham",
+"Mekdes",
+"Mads Langer",
+"Bathsheba",
+"Drew Sycamore",
+"Alex Vargas",
+"Jada"
+]
 },
 {
 "artist": "Iceboy Violet UK",
@@ -21805,7 +22835,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 112613602,
+"deezer_id": null,
 "area": "Nørrebro",
 "seen": "",
 "img": "https://alicecph.com/content/uploads/2026/11/iceboy_3-scaled.jpeg",
@@ -21833,7 +22863,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/08/Pressebillede-1-Foto_-August-Vinther-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/08/Pressebillede-1-Foto_-August-Vinther-768x768.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/08/Pressebillede-1-Foto_-August-Vinther-768x768.jpg",
+"rel": [
+"Andreas Odbjerg",
+"Zar Paulo",
+"Hugorm",
+"Patina",
+"Loui Henderson",
+"Ida Just",
+"Marie Key",
+"Barselona"
+]
 },
 {
 "artist": "Ruby Haunt",
@@ -21891,7 +22931,7 @@ let D=[
 "price_min": 275,
 "price_max": 275,
 "price_text": "275 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/tue-west",
 "id": "d08f0b9f76",
@@ -21901,11 +22941,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 185999,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a8eb3e2f7528855b67ff3c5_IMG_2322%20kopi-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mouritz/Hørslev Projektet",
+"Østkyst Hustlers",
+"Bisse",
+"Magtens Korridorer",
+"Marie Key",
+"Randi Laubek",
+"Love Shop",
+"Hugorm"
+]
 },
 {
 "artist": "Wolfgang Muthspiel Chamber Trio",
@@ -22001,7 +23051,11 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": "https://poolen.dk/wp-content/uploads/Nessa-Barrett.jpg",
-"th": null
+"th": null,
+"rel": [
+"Haiden Henderson",
+"Bella Kay"
+]
 },
 {
 "artist": "Vesterbro Beat Dage 2027",
@@ -22069,11 +23123,15 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1528928,
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318165435701351/preben-hupfeld.png?width=1024&height=512&format=png&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Love Shop",
+"One Two"
+]
 },
 {
 "artist": "Hatesphere (support: Universal Enemy)",
@@ -22097,7 +23155,10 @@ let D=[
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/10/hjemmeside-3-1024x576.jpg",
-"th": null
+"th": null,
+"rel": [
+"Revocation"
+]
 },
 {
 "artist": "James Blunt",
@@ -22121,7 +23182,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/e/x/g/a56e316c-56fd-44e4-b89b-e4f5575e5182.jpg",
-"th": "https://dynamicmedia.livenationinternational.com/e/x/g/a56e316c-56fd-44e4-b89b-e4f5575e5182.jpg?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/e/x/g/a56e316c-56fd-44e4-b89b-e4f5575e5182.jpg?width=800",
+"rel": [
+"Passenger"
+]
 },
 {
 "artist": "Kalandra (NO)",
@@ -22145,7 +23209,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a914e42a705e34f8e79a009_Chantik%20Photography%20Kalandra_-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Eivør"
+]
 },
 {
 "artist": "Mallory Knox",
@@ -22193,7 +23260,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Oskarmedk_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Bunt."
+]
 },
 {
 "artist": "Wolfgang Muthspiel Chamber Trio",
@@ -22265,7 +23335,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/King-Buffalo.jpg",
-"th": null
+"th": null,
+"rel": [
+"Elder",
+"Slomosa",
+"Uncle Acid & The Deadbeats"
+]
 },
 {
 "artist": "Kjeld Lauritsens Hammond Explosion",
@@ -22433,7 +23508,17 @@ let D=[
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318169625271613/fenja_fb.jpg?width=1024&height=512&format=jpg&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Jada",
+"Bathsheba",
+"Marcus.wav",
+"Mads Langer",
+"Alex Vargas",
+"Drew Sycamore",
+"Andreas Odbjerg",
+"Emma Sehested Høeg"
+]
 },
 {
 "artist": "Fvneral Fvkk [DE]",
@@ -22482,6 +23567,11 @@ let D=[
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/vcalqszf/event_35360.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Agnes Obel",
+"José González",
+"Skinshape"
+],
 "waitlist": true
 },
 {
@@ -22598,11 +23688,17 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 457926,
 "area": "Refshaleøen",
 "seen": "2026-12-23",
 "img": "https://poolen.dk/wp-content/uploads/OH_1080X1350-WEB.webp",
-"th": null
+"th": null,
+"rel": [
+"Humleridderne",
+"MC Einar",
+"Tue West",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Relevance 2027 - Ten Year Anniversary",
@@ -22804,7 +23900,7 @@ let D=[
 "price_min": 320,
 "price_max": 320,
 "price_text": "320 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "rock",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/bisse-hx31b",
 "id": "198d07b8d9",
@@ -22814,11 +23910,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 7575034,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac8ce8744e80f5eaafd7187_Hotel%20Cecil%202027%20Bisse%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Turboweekend",
+"Knægt",
+"Rigmor",
+"Tue West",
+"Love Shop",
+"Tina Dickow",
+"Kellermensch"
+]
 },
 {
 "artist": "Solemn Brigham (US)",
@@ -22867,6 +23973,11 @@ let D=[
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/vcalqszf/event_35360.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Agnes Obel",
+"José González",
+"Skinshape"
+],
 "waitlist": true
 },
 {
@@ -22891,7 +24002,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_PalayeRoyale_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tx2",
+"Yonaka"
+]
 },
 {
 "artist": "Jamsession – Andreas Fryland, August Hofman Bøegh & Casper Tovgaard Christensen",
@@ -22963,7 +24078,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/02/Grade-2-web.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/02/Grade-2-web-768x432.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/02/Grade-2-web-768x432.jpg",
+"rel": [
+"The Meffs"
+]
 },
 {
 "artist": "Moses Hightower (IS)",
@@ -22987,7 +24105,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b113ed4a0ce0d6215869533_Moses%20Julie%20Stor-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Dirty Projectors"
+]
 },
 {
 "artist": "Trio con Brio Copenhagen: New Voices (3:3)",
@@ -23035,7 +24156,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/ALIZADE-Photo-001-e1796739250293.jpg",
-"th": null
+"th": null,
+"rel": [
+"Ezhel"
+]
 },
 {
 "artist": "Claus Hempler",
@@ -23059,7 +24183,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Lizzy McAlpine",
@@ -23083,7 +24217,12 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": "https://poolen.dk/wp-content/uploads/Lizzy-McAlpine.jpg",
-"th": null
+"th": null,
+"rel": [
+"Shallow Alcove",
+"Holly Humberstone",
+"Lumï"
+]
 },
 {
 "artist": "Slow Magic (US)",
@@ -23155,7 +24294,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/CarcassPromo.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/11/CarcassPromo-768x522.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/11/CarcassPromo-768x522.jpg",
+"rel": [
+"Cannibal Corpse",
+"Revocation"
+]
 },
 {
 "artist": "Bexblu & Paul Stephan (UK)",
@@ -23203,7 +24346,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Jam Night @ The Drop",
@@ -23247,11 +24400,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 131600192,
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/LouiHenderson_FDSF_AsgerRyoeBorberg_20260624_53-e1790671911194.jpg",
 "th": null,
+"rel": [
+"Svea S",
+"Ida Just",
+"Katinka",
+"Andreas Odbjerg",
+"Kalaset",
+"Sofie1998",
+"Albert Heath",
+"Zar Paulo"
+],
 "waitlist": true
 },
 {
@@ -23422,6 +24585,10 @@ let D=[
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/hrcfw13o/event_34980.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Passenger",
+"Joshua Radin"
+],
 "waitlist": true
 },
 {
@@ -23566,7 +24733,11 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/4977/photo1.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Dream Theater",
+"Bruce Dickinson"
+]
 },
 {
 "artist": "OLIVVER",
@@ -23590,7 +24761,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/2026_Kalender_olivvver-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Skinz",
+"Oskar Witt",
+"Marstein",
+"Thor Farlov",
+"Annika",
+"Lea Romea",
+"Artigeardit",
+"Jonathan"
+]
 },
 {
 "artist": "barejegvarmig",
@@ -23782,7 +24963,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/Vega_Kalender_Jordan%20Rakei_2026-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Leon Bridges",
+"Jaleesa",
+"Thee Marloes"
+]
 },
 {
 "artist": "Knives (UK)",
@@ -23802,7 +24988,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 354644102,
+"deezer_id": null,
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/11/2027.03.28-KNIVES-800x1067.png",
@@ -23854,7 +25040,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/69d77c1329cdae4cf4f7bd6b_BremenTeater_2027.03.29_StaceyKent_web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Diana Krall",
+"Silje Nergaard",
+"Cæcilie Norby"
+]
 },
 {
 "artist": "Alexandra Kay (US)",
@@ -23878,7 +25069,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a423fdbf655ef2f36898928_AlexandraKay_PromoPic_2025-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Cooper Alan"
+]
 },
 {
 "artist": "Testmann Jazz",
@@ -23926,7 +25120,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Thundermother_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Junkyard Drive"
+]
 },
 {
 "artist": "DEEP TISSUE - Feel the sound. Move your body. Stay connected.",
@@ -23984,7 +25181,7 @@ let D=[
 "price_min": 150,
 "price_max": 150,
 "price_text": "150 kr.",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://bartofstation.dk/#program",
 "id": "191402d155",
@@ -23994,7 +25191,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 15096515,
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://bartofstation.dk/wp-content/uploads/2026/12/Billede-31.jpeg",
@@ -24037,12 +25234,12 @@ let D=[
 "url": "https://vega.dk/event/karla-2027-03-31",
 "id": "6254f0f232",
 "q": "Karla",
-"listeners": 23,
-"fans": 23,
+"listeners": 5,
+"fans": 5,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 382145871,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Karla_2027-1200x630.jpg",
@@ -24138,11 +25335,16 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1973961,
 "area": "Indre By",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/WEB%2520%252B%2520BILLETTO_0_3.png.avif?itok=sRdUDSPS",
-"th": null
+"th": null,
+"rel": [
+"School of X",
+"Lucky Lo",
+"moi Caprice"
+]
 },
 {
 "artist": "Hannigan, Åstrand & Lykke",
@@ -24210,7 +25412,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 206679857,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_KarlPava_2027-1200x630.jpg",
@@ -24262,7 +25464,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Kn%C3%83%C2%A6gt_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Barselona",
+"Rigmor",
+"Emma Sehested Høeg",
+"Bisse",
+"Tomas Høffding",
+"Brimheim",
+"Andreas Odbjerg",
+"Bette"
+]
 },
 {
 "artist": "Nils Bech (NO)",
@@ -24286,7 +25498,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/01/2027.04.01-Nils-Bech-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Susanne Sundfør"
+]
 },
 {
 "artist": "Nouvelle Vague",
@@ -24334,7 +25549,11 @@ let D=[
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/09/hjemmeside-4-1024x576.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Floor Is Made Of Lava",
+"Kellermensch"
+]
 },
 {
 "artist": "XTC in the XIV SE",
@@ -24354,7 +25573,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 334550361,
+"deezer_id": null,
 "area": "Nørrebro",
 "seen": "",
 "img": "https://alicecph.com/content/uploads/2026/11/XTC_XIV_k_lukoshkova_s-e1795771479492.jpg",
@@ -24402,7 +25621,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 10327828,
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Presse%25201.jpg.avif?itok=G8N7E9q6",
@@ -24455,6 +25674,16 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_AndreasOdbjerg_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Marcus.wav",
+"Sofie1998",
+"Kalaset",
+"Marie Key",
+"Patina",
+"Barselona",
+"Mads Christian",
+"Rosa"
+],
 "waitlist": true
 },
 {
@@ -24503,7 +25732,17 @@ let D=[
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/09/hjemmeside-2-1024x576.jpg",
-"th": null
+"th": null,
+"rel": [
+"Fabräk",
+"Zar Paulo",
+"Tomas Høffding",
+"Andreas Odbjerg",
+"Bette",
+"Knægt",
+"Carlina de Place",
+"Emma Sehested Høeg"
+]
 },
 {
 "artist": "Carsten Dahl Quartet feat. Tomas Franck",
@@ -24599,7 +25838,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Rhododendron_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Gilla Band",
+"Protomartyr",
+"Primitive Ring"
+]
 },
 {
 "artist": "SIMON ASK + NILS GRÖNDAHL",
@@ -24619,7 +25863,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 9985162,
 "area": "Lyngby",
 "seen": "",
 "img": "https://templet.dk/content/uploads/2026/12/web-simon-ask-nils-grondal.png",
@@ -24647,7 +25891,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/5vfcwk1n/event_35256.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Svaneborg Kardyb"
+]
 },
 {
 "artist": "Synne Vo",
@@ -24671,7 +25918,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_SynneVo_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tobias Sten"
+]
 },
 {
 "artist": "Klassiske minikoncerter for små lyttere",
@@ -24767,7 +26017,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/5_1.jpg.avif?itok=4c7zp5Bv",
-"th": null
+"th": null,
+"rel": [
+"Frozen Soul"
+]
 },
 {
 "artist": "Stella Cole med Mikkel Rønnows Orkester",
@@ -24816,6 +26069,16 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_AndreasOdbjerg_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Marcus.wav",
+"Sofie1998",
+"Kalaset",
+"Marie Key",
+"Patina",
+"Barselona",
+"Mads Christian",
+"Rosa"
+],
 "waitlist": true
 },
 {
@@ -24864,7 +26127,13 @@ let D=[
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/11/hjemmeside-5-1024x576.jpg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Danser Med Drenge",
+"Souvenirs",
+"Fräulein"
+]
 },
 {
 "artist": "Carsten Dahl Quartet feat. Tomas Franck",
@@ -24912,7 +26181,17 @@ let D=[
 "area": "Brønshøj",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/juncker_r.jpg.avif?itok=YRkoeRxo",
-"th": null
+"th": null,
+"rel": [
+"Magtens Korridorer",
+"Christian Brøns",
+"Jacob Dinesen",
+"Ibens",
+"ibens",
+"Danser Med Drenge",
+"Tina Dickow",
+"Chief 1"
+]
 },
 {
 "artist": "Marie Frank: 25+ år med Ancient Pleasures",
@@ -24956,11 +26235,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 4717518,
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639318178357066191/mathildefalch_presse_1080x1080.jpg?width=1024&height=512&format=jpg&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Dorthe Gerlach",
+"Hotel Hunger",
+"Mattias Kolstrup",
+"Chief 1",
+"Sys Bjerre",
+"Juncker",
+"Jacob Dinesen"
+]
 },
 {
 "artist": "Omah Lay",
@@ -25009,6 +26298,10 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Paris_Jackson_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Holly Humberstone",
+"Florrie"
+],
 "waitlist": true
 },
 {
@@ -25105,7 +26398,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/f2alegjw/event_35728.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"School of X",
+"Smag På Dig Selv",
+"eee gee",
+"moi Caprice",
+"Lucky Lo",
+"Rigmor",
+"Knægt",
+"Mikael Simpson"
+]
 },
 {
 "artist": "MOTORPSYCHO",
@@ -25129,7 +26432,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/unnamed%20%284%29.jpg?itok=SUQWTBfg",
-"th": null
+"th": null,
+"rel": [
+"The Flaming Lips"
+]
 },
 {
 "artist": "Familiekoncert med Malene Kjærgård",
@@ -25312,12 +26618,12 @@ let D=[
 "url": "https://pumpehuset.dk/koncerter/wargasm/",
 "id": "0ae123cb20",
 "q": "Wargasm",
-"listeners": 186,
-"fans": 186,
-"pic": null,
+"listeners": 7755,
+"fans": 7755,
+"pic": "https://cdn-images.dzcdn.net/images/artist/ef97b570b6d3809b081c37ced868c261/250x250-000000-80-0-0.jpg",
 "deal": false,
 "spotify_id": null,
-"deezer_id": 201841,
+"deezer_id": 71914292,
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Wargasm.jpg",
@@ -25345,7 +26651,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_YeVagabonds_2027-1-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Mary Wallopers",
+"The Tallest Man On Earth",
+"Julia Jacklin"
+]
 },
 {
 "artist": "Claus Hempler",
@@ -25369,7 +26680,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Florrie (UK)",
@@ -25393,7 +26714,11 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/10/2027.04.05-Florrie-scaled.png",
-"th": null
+"th": null,
+"rel": [
+"Dagny",
+"Paris Jackson"
+]
 },
 {
 "artist": "Claus Hempler",
@@ -25417,7 +26742,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Ester Brohus",
@@ -25427,7 +26762,7 @@ let D=[
 "price_min": 300,
 "price_max": 300,
 "price_text": "300 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/ester-brohus",
 "id": "61d04d90d9",
@@ -25437,11 +26772,15 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 77958,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/69bd00a6bdd3b7c3f107b6c7_EsterBrohus_A3_PR_Hori-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Jacob Dinesen",
+"Michael Falch"
+]
 },
 {
 "artist": "Hayseed Dixie",
@@ -25465,7 +26804,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/1400%2520x%2520552%2520%25283%2529_0_0.png.avif?itok=PfLyc5tq",
-"th": null
+"th": null,
+"rel": [
+"The Dead South"
+]
 },
 {
 "artist": "Jam Night @ The Drop",
@@ -25504,12 +26846,12 @@ let D=[
 "url": "https://www.jazzhusmontmartre.dk/artists/purpur",
 "id": "134ae85935",
 "q": "Purpur",
-"listeners": 325,
-"fans": 325,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 134693,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_e00b3b65b355469c83078c012bdf6592~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/purpur_SQ.jpg",
@@ -25537,7 +26879,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_ROSA_2026-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Andreas Odbjerg",
+"Annika",
+"Sofie1998",
+"Mads Christian",
+"Kedde",
+"Fríða Saiya",
+"Østen",
+"Patina"
+]
 },
 {
 "artist": "Witch Club Satan",
@@ -25561,7 +26913,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Witch_Club_Satan_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Konvent"
+]
 },
 {
 "artist": "JAM-session - Hess/Fjeldsted/Hess",
@@ -25705,7 +27060,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Kedde_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Fríða Saiya",
+"Østen",
+"Ida Just",
+"Andreas Odbjerg",
+"Albert Heath",
+"Annika",
+"Mads Christian",
+"Rosa"
+]
 },
 {
 "artist": "Planet Blu",
@@ -25801,7 +27166,12 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5052/20261007_bandphoto_pinkcoat.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Clap Your Hands Say Yeah",
+"Motorpsycho",
+"Wilco"
+]
 },
 {
 "artist": "Violencia",
@@ -25869,11 +27239,20 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 369822602,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Fri%C3%83%C2%B0a-Saiya_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Ida Just",
+"Kedde",
+"Skinz",
+"Marcus.wav",
+"Rosa",
+"Gobs",
+"Olivver"
+],
 "waitlist": true
 },
 {
@@ -25889,12 +27268,12 @@ let D=[
 "url": "https://pumpehuset.dk/koncerter/keo/",
 "id": "70513084c1",
 "q": "Keo",
-"listeners": 22553,
-"fans": 22553,
-"pic": "https://cdn-images.dzcdn.net/images/artist/dabe630b7aa16f5423e5a5078f11afc4/250x250-000000-80-0-0.jpg",
+"listeners": 1670,
+"fans": 1670,
+"pic": "https://cdn-images.dzcdn.net/images/artist/f87c217503f5a016a7df68e79a0a995e/250x250-000000-80-0-0.jpg",
 "deal": false,
 "spotify_id": null,
-"deezer_id": 75454,
+"deezer_id": 312705451,
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/KEO-e1791192029957.jpg",
@@ -25946,7 +27325,16 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/10/1_MED_BLAa_HAT-ext-web.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/10/1_MED_BLAa_HAT-ext-web-768x432.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/10/1_MED_BLAa_HAT-ext-web-768x432.jpg",
+"rel": [
+"Gobs",
+"Ankerstjerne",
+"Mads Christian",
+"Sofie1998",
+"Svea S",
+"Skinz",
+"Andreas Odbjerg"
+]
 },
 {
 "artist": "Dressed Like Boys (BE)",
@@ -25995,6 +27383,16 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/2026_Kalender_09_04_MarieKey-1200x630.jpg",
 "th": null,
+"rel": [
+"Andreas Odbjerg",
+"Tue West",
+"Tina Dickow",
+"Barselona",
+"Emma Sehested Høeg",
+"Bogfinkevej",
+"Johnny Deluxe",
+"Kalaset"
+],
 "waitlist": true
 },
 {
@@ -26125,7 +27523,7 @@ let D=[
 "price_min": 215,
 "price_max": 215,
 "price_text": "215 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/iomfro",
 "id": "3128bb2d66",
@@ -26135,7 +27533,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 122889572,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac61d71e15dcc183f0ac616_iomfro_presse_1_EstherKofoedS%C3%B8rensen-p-800.jpeg",
@@ -26207,11 +27605,17 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 8378214,
 "area": "Vesterbro",
 "seen": "2026-12-29",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Maluda_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Artigeardit",
+"Mas",
+"Thor Farlov",
+"wicky"
+]
 },
 {
 "artist": "The Sound Of Dublin – Et Must-see Hyldestshow",
@@ -26351,7 +27755,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 5294322,
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/12/2027.04.10-Den-Syvende-Soen-800x1000.png",
@@ -26404,6 +27808,16 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_MarieKey_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Andreas Odbjerg",
+"Tue West",
+"Tina Dickow",
+"Barselona",
+"Emma Sehested Høeg",
+"Bogfinkevej",
+"Johnny Deluxe",
+"Kalaset"
+],
 "waitlist": true
 },
 {
@@ -26496,11 +27910,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 16172,
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Humleridderne.jpg",
-"th": null
+"th": null,
+"rel": [
+"MC Einar",
+"Østkyst Hustlers",
+"Michael Falch",
+"Moonjam",
+"Thomas Buttenschøn",
+"Sys Bjerre",
+"Souvenirs",
+"Katinka"
+]
 },
 {
 "artist": "Lasse & Mathilde",
@@ -26510,7 +27934,7 @@ let D=[
 "price_min": 240,
 "price_max": 240,
 "price_text": "240 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "pop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/lasse-mathilde",
 "id": "c401d5d8a7",
@@ -26520,7 +27944,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1401029,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6aae343be476e3b7b1aff4aa__T0A5204_231222%20copy-p-800.jpeg",
@@ -26572,7 +27996,13 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/vq1phdmy/event_36111.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Marika Hackman",
+"Nils Bech",
+"José González",
+"This is The Kit"
+]
 },
 {
 "artist": "Söndörgő HU",
@@ -26644,7 +28074,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Eyehategod + Bl'ast!",
@@ -26764,7 +28204,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Morad",
@@ -26860,7 +28310,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Revocation_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Frozen Soul",
+"Meshuggah",
+"The Black Dahlia Murder",
+"Cannibal Corpse",
+"Neckbreakker",
+"Carcass",
+"Illdisposed",
+"Hatesphere"
+]
 },
 {
 "artist": "Claus Hempler",
@@ -26884,7 +28344,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Jam Night @ The Drop",
@@ -26928,7 +28398,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 7662228,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_NATKAT_2027-1200x630.jpg",
@@ -26956,7 +28426,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/0tqhexef/moi-caprice_2550x1275.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Turboweekend",
+"The Floor Is Made Of Lava",
+"Brimheim",
+"Smag På Dig Selv",
+"Rigmor",
+"Mikael Simpson",
+"Love Shop",
+"Mellemblond"
+]
 },
 {
 "artist": "Blomstedt & Bruckner",
@@ -27024,7 +28504,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 195634867,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_kalender_144HZ_2027-1200x630.jpg",
@@ -27101,7 +28581,13 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_JuneMcDoom_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Julia Jacklin",
+"Fine",
+"Chanel Beads",
+"This Is Lorelei"
+]
 },
 {
 "artist": "LAU. Support: Asger Falgren",
@@ -27149,7 +28635,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_MarieKey_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Andreas Odbjerg",
+"Tue West",
+"Tina Dickow",
+"Barselona",
+"Emma Sehested Høeg",
+"Bogfinkevej",
+"Johnny Deluxe",
+"Kalaset"
+]
 },
 {
 "artist": "RY X",
@@ -27173,7 +28669,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://www.kglteater.dk/media/4bxfm4je/ry-x-4k.jpeg?rxy=0.44581818181818184,0.29008596086182364&width=1200&height=630&format=webp&v=1dd441dcbd92950",
-"th": null
+"th": null,
+"rel": [
+"Haevn",
+"Blanco White"
+]
 },
 {
 "artist": "SETTING",
@@ -27279,7 +28779,7 @@ let D=[
 "price_min": 207,
 "price_max": 207,
 "price_text": "207 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "hiphop",
 "sold_out": false,
 "url": "https://www.stengade.dk/show/2027/4/16/dephcon-loke-deph-context",
 "id": "58451529cd",
@@ -27289,7 +28789,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 382460081,
 "area": "Nørrebro",
 "seen": "",
 "img": "https://static1.squarespace.com/static/5a967f653c3a538b735efaa4/5a9ea53cec212d0cc09ee048/6b25950c7d31a37584affcbb/1797625469489/header-ld%2Bc2.jpg?format=1500w",
@@ -27342,6 +28842,12 @@ let D=[
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6b0e7d33cd4d5a0ade69aa87_Fine%20by%20Betty%20Krag%201-p-800.jpeg",
 "th": null,
+"rel": [
+"Chanel Beads",
+"June McDoom",
+"Snuggle",
+"shinyhunt"
+],
 "waitlist": true
 },
 {
@@ -27484,7 +28990,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 59567452,
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/12/hjemmeside-1024x576.jpg",
@@ -27512,7 +29018,15 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_%C3%83STEN_2026-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Kedde",
+"Andreas Odbjerg",
+"Patina",
+"Barselona",
+"Bette",
+"Rosa"
+]
 },
 {
 "artist": "DO NOTHING",
@@ -27556,7 +29070,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 177441557,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Danjoo_2027-1200x630.jpg",
@@ -27656,7 +29170,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a88023cd654133832cd6332_Defecto%20promo%201-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"In Flames"
+]
 },
 {
 "artist": "Fabrizio Bosso & Jesper Bodilsen Trio",
@@ -27704,7 +29221,16 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://networksites.livenationinternational.com/networksites/nvidv2db/gobs_1920x1080.jpg",
-"th": "https://networksites.livenationinternational.com/networksites/nvidv2db/gobs_1920x1080.jpg?width=800"
+"th": "https://networksites.livenationinternational.com/networksites/nvidv2db/gobs_1920x1080.jpg?width=800",
+"rel": [
+"Asger",
+"Skinz",
+"Svea S",
+"Mads Christian",
+"Ankerstjerne",
+"Carl Knast",
+"Fríða Saiya"
+]
 },
 {
 "artist": "Johnny Deluxe",
@@ -27728,7 +29254,14 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_JohnnyDeluxe_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Sys Bjerre",
+"Thomas Buttenschøn",
+"Anna David",
+"Ankerstjerne",
+"Marie Key"
+]
 },
 {
 "artist": "Luftens Helte",
@@ -27752,7 +29285,10 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": "https://poolen.dk/wp-content/uploads/LH-ft.-Lars-T-1920x1280-clean.jpg",
-"th": null
+"th": null,
+"rel": [
+"Sys Bjerre"
+]
 },
 {
 "artist": "OK Polenta",
@@ -27824,7 +29360,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_ShallowAlcove_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Lizzy McAlpine"
+]
 },
 {
 "artist": "Ólafur Arnalds",
@@ -27849,6 +29388,9 @@ let D=[
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/ei0kmfqq/event_34862.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Ludovico Einaudi"
+],
 "waitlist": true
 },
 {
@@ -27893,11 +29435,16 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 188449777,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_shinyhunt_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Chanel Beads",
+"Snuggle",
+"Fine"
+]
 },
 {
 "artist": "The Dark Side of the Moon performed by Friends of Floyd",
@@ -28137,7 +29684,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/ei0kmfqq/event_34862.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Ludovico Einaudi"
+]
 },
 {
 "artist": "The Lord of the Rings & The Hobbit – A Symphonic Experience",
@@ -28257,7 +29807,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Lone Assembly (CH)",
@@ -28281,7 +29841,13 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/09/2027.04.19-Lone-Assembly-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Painted Vein",
+"Then Comes Silence",
+"Black Doldrums",
+"Traitrs"
+]
 },
 {
 "artist": "Luna Kills",
@@ -28377,7 +29943,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/09/DragonForce-Europe-Tour-2027_updated-bandphoto-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/09/DragonForce-Europe-Tour-2027_updated-bandphoto-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/09/DragonForce-Europe-Tour-2027_updated-bandphoto-768x512.jpg",
+"rel": [
+"Orden Ogan"
+]
 },
 {
 "artist": "ANTIMATTER",
@@ -28401,7 +29970,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/web%2520skabelon%2520%25281%2529.jpg.avif?itok=p4x2YA38",
-"th": null
+"th": null,
+"rel": [
+"Lunatic Soul",
+"The Pineapple Thief"
+]
 },
 {
 "artist": "THE WORLD OF HANS ZIMMER",
@@ -28449,7 +30022,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Inge Andersen Trio",
@@ -28512,12 +30095,12 @@ let D=[
 "url": "https://loppen.dk/kalender/helen",
 "id": "3ef4526070",
 "q": "Helen",
-"listeners": 1229,
-"fans": 1229,
-"pic": "https://cdn-images.dzcdn.net/images/artist/1326918fbd2bee83d958f02baf52c6c2/250x250-000000-80-0-0.jpg",
+"listeners": 26,
+"fans": 26,
+"pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 91427,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/Helen%20by%20Carly%20Ng.jpeg?itok=jrQ6M--O",
@@ -28545,7 +30128,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Horiz%25201_0.jpg.avif?itok=fKtIsOgu",
-"th": null
+"th": null,
+"rel": [
+"Lone Assembly",
+"Painted Vein"
+]
 },
 {
 "artist": "Claus Hempler",
@@ -28569,7 +30156,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ac647c37129090cd6b8824c_Hotel%20Cecil%202027%20Claus%20Hempler%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Tina Dickow",
+"Love Shop",
+"Lucky Lo",
+"Turboweekend",
+"Bisse",
+"The Savage Rose",
+"Magtens Korridorer"
+]
 },
 {
 "artist": "Jam Night @ The Drop",
@@ -28617,7 +30214,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_JoseGonzalez_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Hermanos Gutiérrez",
+"Iron & Wine",
+"This is The Kit",
+"Daniel Norgren",
+"Susanne Sundfør",
+"The Tallest Man On Earth",
+"Kevin Morby",
+"Agnes Obel"
+]
 },
 {
 "artist": "Venya",
@@ -28689,7 +30296,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b19369b784694f9c84bb1ca_05gmkdQw-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Skinz",
+"Svea S",
+"Kedde",
+"Ankerstjerne",
+"Loui Henderson",
+"Andreas Odbjerg",
+"Ida Just",
+"Sofie1998"
+]
 },
 {
 "artist": "Mastodon",
@@ -28713,7 +30330,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/Mastodon%20%C3%82%C2%A9William%20Lacalmontie_3558-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Ministry"
+]
 },
 {
 "artist": "New Jungle Orchestra",
@@ -28761,7 +30381,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Pigeon_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Getdown Services",
+"Sourdure"
+]
 },
 {
 "artist": "Thorbjørn Risager solo",
@@ -28805,11 +30429,17 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 251273372,
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/2Tiltango-PRESSE-2027.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Artigeardit",
+"Thor Farlov",
+"Wesmo",
+"Lea Romea"
+]
 },
 {
 "artist": "Jadu Heart",
@@ -28833,7 +30463,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Jadu%20Heart_2027-1-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Meltt"
+]
 },
 {
 "artist": "Rakhmaninovs Symfoniske Danse",
@@ -28881,7 +30514,15 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a9ac54842d171d84793f698_mekdes-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Jada",
+"Daniel Schulz",
+"Bathsheba",
+"Bette",
+"Calby",
+"Carlina de Place"
+]
 },
 {
 "artist": "AURA DIONE - duo og helt tæt på!",
@@ -28905,7 +30546,16 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/DSC_0245.JPG.avif?itok=2rzCmF3I",
-"th": null
+"th": null,
+"rel": [
+"Lukas Graham",
+"Jada",
+"Alex Vargas",
+"Mads Langer",
+"Drew Sycamore",
+"Outlandish",
+"Bathsheba"
+]
 },
 {
 "artist": "Barselona",
@@ -28930,6 +30580,16 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Barselona_2026-1200x630.jpg",
 "th": null,
+"rel": [
+"Fabräk",
+"Zar Paulo",
+"Tomas Høffding",
+"Andreas Odbjerg",
+"Bette",
+"Knægt",
+"Carlina de Place",
+"Emma Sehested Høeg"
+],
 "waitlist": true
 },
 {
@@ -28954,7 +30614,16 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/s/t/e/9a8647e2-0024-4ba7-8619-bd7122716930.png",
-"th": "https://dynamicmedia.livenationinternational.com/s/t/e/9a8647e2-0024-4ba7-8619-bd7122716930.png?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/s/t/e/9a8647e2-0024-4ba7-8619-bd7122716930.png?width=800",
+"rel": [
+"Emma Winther",
+"Ankerstjerne",
+"Mads Langer",
+"Andreas Odbjerg",
+"Anna David",
+"Sys Bjerre",
+"Mads Christian"
+]
 },
 {
 "artist": "Ida Lilja + Rosa På Månen",
@@ -28974,7 +30643,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 122379632,
 "area": "Gladsaxe",
 "seen": "",
 "img": "https://richter-gladsaxe.dk/wp-content/uploads/2026/11/Billedramme-Richter_dobbeltkoncert-1024x576.jpg",
@@ -28998,11 +30667,18 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 4081833,
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/4bkdma2t/event_35354.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Tina Dickow",
+"Tue West",
+"Barselona",
+"Zar Paulo",
+"Jonah Blacksmith"
+]
 },
 {
 "artist": "RYMDEN feat. Bugge Wesseltoft, Magnus Öström & Dan Berglund",
@@ -29098,7 +30774,15 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/09/kellermensch2027-falkoner-01-768-x-394.jpg",
-"th": "https://falkonersalen.dk/wp-content/uploads/2026/09/kellermensch2027-falkoner-01-768-x-394-768x394.jpg"
+"th": "https://falkonersalen.dk/wp-content/uploads/2026/09/kellermensch2027-falkoner-01-768-x-394-768x394.jpg",
+"rel": [
+"The Floor Is Made Of Lava",
+"Psyched Up Janis",
+"Turboweekend",
+"Bisse",
+"Magtens Korridorer",
+"Mikael Simpson"
+]
 },
 {
 "artist": "Koncert med Operaakademiet",
@@ -29218,7 +30902,10 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": "https://poolen.dk/wp-content/uploads/Ezhel.jpg",
-"th": null
+"th": null,
+"rel": [
+"Alizade"
+]
 },
 {
 "artist": "Mekdes",
@@ -29242,7 +30929,15 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a9ac54842d171d84793f698_mekdes-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Jada",
+"Daniel Schulz",
+"Bathsheba",
+"Bette",
+"Calby",
+"Carlina de Place"
+]
 },
 {
 "artist": "RYMDEN feat. Bugge Wesseltoft, Magnus Öström & Dan Berglund",
@@ -29362,7 +31057,12 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/10/3--scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/10/3--768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/10/3--768x512.jpg",
+"rel": [
+"Grade 2",
+"The Chats",
+"Quicksand"
+]
 },
 {
 "artist": "the BOWIE tribute",
@@ -29410,7 +31110,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/txafwrk4/event_36033.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"The Human League"
+]
 },
 {
 "artist": "Skullclub",
@@ -29434,7 +31137,13 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Skullclub-2027-e1796125318886.jpg",
-"th": null
+"th": null,
+"rel": [
+"Magtens Korridorer",
+"Michael Falch",
+"Anna David",
+"Sys Bjerre"
+]
 },
 {
 "artist": "På sporet af elektronisk musik",
@@ -29530,7 +31239,13 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/12/2027.04.14-Ryley-Walker-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"This is The Kit",
+"Wilco",
+"Daniel Norgren",
+"Chris Brain"
+]
 },
 {
 "artist": "Saga",
@@ -29579,7 +31294,16 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/vkcjmbkt/event_35390.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Bette",
+"Jonathan",
+"Annika",
+"Lea Romea",
+"Artigeardit",
+"Thor Farlov",
+"Noah Carter"
+]
 },
 {
 "artist": "Skinshape",
@@ -29603,7 +31327,13 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Skinshape.jpg",
-"th": null
+"th": null,
+"rel": [
+"Lakes & Fires",
+"Dina Ögon",
+"Theodor",
+"Hermanos Gutiérrez"
+]
 },
 {
 "artist": "Ministry",
@@ -29627,7 +31357,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/07/Ministry-2024_R_DERICK_PHOTOGRAPHY_1-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/07/Ministry-2024_R_DERICK_PHOTOGRAPHY_1-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/07/Ministry-2024_R_DERICK_PHOTOGRAPHY_1-768x512.jpg",
+"rel": [
+"Mastodon",
+"Marilyn Manson"
+]
 },
 {
 "artist": "Alfie Jukes",
@@ -29651,7 +31385,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6adb2277b789c9efd299700d_Lead%20Press%20Photo%202026-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Holly Humberstone"
+]
 },
 {
 "artist": "Morcheeba",
@@ -29700,7 +31437,16 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/vkcjmbkt/event_35390.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Bette",
+"Jonathan",
+"Annika",
+"Lea Romea",
+"Artigeardit",
+"Thor Farlov",
+"Noah Carter"
+]
 },
 {
 "artist": "In Flames",
@@ -29724,7 +31470,11 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/4990/if_2025_photo_credit_oscar_dziedziela.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Defecto",
+"Five Finger Death Punch"
+]
 },
 {
 "artist": "Testmann Jazz",
@@ -29844,7 +31594,12 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/tdkczaeq/event_35495.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"This is The Kit",
+"José González",
+"Ryley Walker"
+]
 },
 {
 "artist": "Jazz Jam Sessions",
@@ -29888,7 +31643,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 66382882,
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_53f2d55f256f4304871fe6033b5b67d0~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/luenas_SQ.jpg",
@@ -29916,7 +31671,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://www.kglteater.dk/media/ocxpoh1m/mads-langer.jpg?width=1200&height=630&format=webp&v=1dd3b9809f56d90",
-"th": null
+"th": null,
+"rel": [
+"Alex Vargas",
+"One Two",
+"Outlandish",
+"Tina Dickow",
+"Jonah Blacksmith",
+"Drew Sycamore",
+"Emma Winther",
+"Aura Dione"
+]
 },
 {
 "artist": "Mayclub",
@@ -29936,7 +31701,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 416537652,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_KALENDER_MAYCLUB_2027_2-1200x630.jpg",
@@ -29964,7 +31729,13 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": null,
-"th": null
+"th": null,
+"rel": [
+"Søs Fenger",
+"Sys Bjerre",
+"Michael Falch",
+"Kaya Brüel"
+]
 },
 {
 "artist": "Søn",
@@ -30070,7 +31841,7 @@ let D=[
 "price_min": 350,
 "price_max": 350,
 "price_text": "350 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "rock",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/hotel-hunger",
 "id": "e3438f0463",
@@ -30080,11 +31851,16 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 244242,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b003f9bf683aa6579a3cdf7_Hotel%20Cecil%202027%20Hotel%20Hunger%20web_1920%20x%201080-2-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Mathilde Falch",
+"Søs Fenger"
+]
 },
 {
 "artist": "MC Einar",
@@ -30108,7 +31884,17 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/11/2027.04.29-MC-Einar-Ekstrakoncert-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Humleridderne",
+"Michael Falch",
+"Østkyst Hustlers",
+"Søs Fenger",
+"Sys Bjerre",
+"Thomas Buttenschøn",
+"Souvenirs",
+"Moonjam"
+]
 },
 {
 "artist": "MY",
@@ -30181,7 +31967,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://www.kglteater.dk/media/yclnkehf/tindersticks-4k.jpeg?width=1200&height=630&format=webp&v=1dd24c6dd4cb7e0",
-"th": null
+"th": null,
+"rel": [
+"Beth Gibbons",
+"Mark Eitzel",
+"Beth Orton"
+]
 },
 {
 "artist": "Marwan - “P.E.R.K.E.R.\" 20-års jubilæumskoncert",
@@ -30349,7 +32140,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/qzzgy2dj/event_33308.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Jada",
+"Alex Vargas",
+"Mads Langer",
+"Bye Bye Brenda",
+"Aura Dione",
+"Jonah Blacksmith",
+"Bathsheba",
+"Daniel Schulz"
+]
 },
 {
 "artist": "Ibens",
@@ -30369,11 +32170,18 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 1497031,
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639319733835374222/allcopyrights-camillalundbyecom-2.jpg?width=1024&height=512&format=jpg&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Juncker",
+"One Two",
+"Love Shop",
+"Nikolaj og Piloterne"
+]
 },
 {
 "artist": "Ida Vermehren",
@@ -30393,7 +32201,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 8410352,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_IdaVermehren_2027-1200x630.jpg",
@@ -30445,7 +32253,17 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/10/2027.04.30-MC-Einar-800x1000.png",
-"th": null
+"th": null,
+"rel": [
+"Humleridderne",
+"Michael Falch",
+"Østkyst Hustlers",
+"Søs Fenger",
+"Sys Bjerre",
+"Thomas Buttenschøn",
+"Souvenirs",
+"Moonjam"
+]
 },
 {
 "artist": "Mads Langer - TÆT PÅ",
@@ -30469,7 +32287,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://www.kglteater.dk/media/ocxpoh1m/mads-langer.jpg?width=1200&height=630&format=webp&v=1dd3b9809f56d90",
-"th": null
+"th": null,
+"rel": [
+"Alex Vargas",
+"One Two",
+"Outlandish",
+"Tina Dickow",
+"Jonah Blacksmith",
+"Drew Sycamore",
+"Emma Winther",
+"Aura Dione"
+]
 },
 {
 "artist": "Psyched Up Janis",
@@ -30493,7 +32321,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_kalender_Psyched_Up_Janis_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Floor Is Made Of Lava",
+"Kellermensch"
+]
 },
 {
 "artist": "Astrid Engberg",
@@ -30517,7 +32349,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/oyrjn2dw/event_35499.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Madison McFerrin"
+]
 },
 {
 "artist": "Chris O'Leary \"All Star\" Band (USA)",
@@ -30637,7 +32472,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_kalender_Psyched_Up_Janis_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Floor Is Made Of Lava",
+"Kellermensch"
+]
 },
 {
 "artist": "STYGG feat. Danefae / Gunnva / Admeta",
@@ -30685,7 +32524,17 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": "https://poolen.dk/wp-content/uploads/Noah_KOBENHAVN_4x5-900x1125.png",
-"th": null
+"th": null,
+"rel": [
+"Artigeardit",
+"wicky",
+"Mas",
+"Føns",
+"Lille Fucker",
+"Wesmo",
+"Thor Farlov",
+"Sira Jovina"
+]
 },
 {
 "artist": "This is The Kit",
@@ -30709,7 +32558,16 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_kalender_ThisIsTheKit_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Kevin Morby",
+"Daniel Norgren",
+"José González",
+"Marika Hackman",
+"Ryley Walker",
+"Naima Bock",
+"Susanne Sundfør"
+]
 },
 {
 "artist": "Velvet Daydream + Gravedog",
@@ -30729,7 +32587,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 230862135,
+"deezer_id": null,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/20260703_work_velvetdaydream_morales-dylan_1_0_0.jpg.avif?itok=43Ujax53",
@@ -30829,7 +32687,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_3e3b06846abe4439a5e92379cd7b0e93~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/kurt_elling_SQ.jpg",
-"th": null
+"th": null,
+"rel": [
+"Cæcilie Norby",
+"Silje Nergaard"
+]
 },
 {
 "artist": "Cooler Stars Glow Red",
@@ -30897,7 +32759,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 826042,
+"deezer_id": null,
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/kendl-winter-2-Topaz-Gigapixel-2x-skala-scaled.jpg",
@@ -30925,7 +32787,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_3e3b06846abe4439a5e92379cd7b0e93~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/kurt_elling_SQ.jpg",
-"th": null
+"th": null,
+"rel": [
+"Cæcilie Norby",
+"Silje Nergaard"
+]
 },
 {
 "artist": "Orbital",
@@ -30973,7 +32839,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Rodrigo-y-gabriela.jpg",
-"th": null
+"th": null,
+"rel": [
+"Levi.Sct"
+]
 },
 {
 "artist": "Shonen Knife",
@@ -31165,7 +33034,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_3e3b06846abe4439a5e92379cd7b0e93~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/kurt_elling_SQ.jpg",
-"th": null
+"th": null,
+"rel": [
+"Cæcilie Norby",
+"Silje Nergaard"
+]
 },
 {
 "artist": "Levi.Sct",
@@ -31189,7 +33062,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/galpothj/event_35448.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Rodrigo y Gabriela",
+"Marcin"
+]
 },
 {
 "artist": "The Brian Jonestown Massacre",
@@ -31213,7 +33090,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/BJM20251_JosephEley-scaled.jpeg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/11/BJM20251_JosephEley-768x512.jpeg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/11/BJM20251_JosephEley-768x512.jpeg",
+"rel": [
+"Clap Your Hands Say Yeah"
+]
 },
 {
 "artist": "The Well [US] + Support: Sonic Moon",
@@ -31320,7 +33200,7 @@ let D=[
 "price_min": 110,
 "price_max": 110,
 "price_text": "110 kr.",
-"genre": "indie",
+"genre": "rock",
 "sold_out": false,
 "url": "https://www.ticketmaster.dk/event/1657049888",
 "id": "8da06d1c93",
@@ -31330,7 +33210,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 77002562,
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/11/2027.05.06-Blaaoejet-Oejesten5-800x419.png",
@@ -31382,7 +33262,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_3e3b06846abe4439a5e92379cd7b0e93~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/kurt_elling_SQ.jpg",
-"th": null
+"th": null,
+"rel": [
+"Cæcilie Norby",
+"Silje Nergaard"
+]
 },
 {
 "artist": "MEUTE",
@@ -31406,7 +33290,10 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": "https://poolen.dk/wp-content/uploads/KOSMOS_Live-2027_MEUTE-web-scaled-e1791266162966.webp",
-"th": null
+"th": null,
+"rel": [
+"Kid Francescoli"
+]
 },
 {
 "artist": "Bowie (breaking) Glass",
@@ -31584,7 +33471,7 @@ let D=[
 "price_min": 200,
 "price_max": 200,
 "price_text": "200 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "rock",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/freddy-and-the-phantoms",
 "id": "68ac36032e",
@@ -31594,7 +33481,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 2053961,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ae44e856296a921da1c3ee1_Fiske%C3%B8je-portr%C3%A6t%20af%20fire%20rockere-p-800.jpg",
@@ -31618,7 +33505,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 55067002,
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/10/GasBox_A3_PR_Hori-scaled.jpg",
@@ -31814,7 +33701,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/Nite%2520photo%2520_0.jpg.avif?itok=xmPiwK_x",
-"th": null
+"th": null,
+"rel": [
+"Traitrs"
+]
 },
 {
 "artist": "Danser Med Drenge",
@@ -31838,7 +33728,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/09/dansermeddrenge_prfoto_2.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/09/dansermeddrenge_prfoto_2-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/09/dansermeddrenge_prfoto_2-768x512.jpg",
+"rel": [
+"Rikke Thomsen",
+"Michael Falch",
+"Back to Back",
+"Bo Evers",
+"Christian Brøns",
+"Juncker",
+"Magtens Korridorer",
+"Moonjam"
+]
 },
 {
 "artist": "Illdisposed",
@@ -31862,7 +33762,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6abf6419fcf9a7115ac4a323_Hotel%20Cecil%202027%20Illdisposed%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Frozen Soul",
+"Revocation"
+]
 },
 {
 "artist": "Svaneborg Kardyb",
@@ -31886,7 +33790,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://www.kglteater.dk/media/wywdoin4/svaneborg-kardyb.jpg?rxy=0.496,0.391430739196781&width=1200&height=630&format=webp&v=1dd443952e0c5f0",
-"th": null
+"th": null,
+"rel": [
+"Girls In Airports",
+"Hvalfugl",
+"The Vernon Spring"
+]
 },
 {
 "artist": "The Floor Is Made Of Lava",
@@ -31910,7 +33819,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_TheFloorIsMadeOfLava_2027-1200x630.png",
-"th": null
+"th": null,
+"rel": [
+"Kellermensch",
+"Turboweekend",
+"Psyched Up Janis",
+"moi Caprice",
+"Tina Dickow",
+"Alex Vargas",
+"Mikael Simpson",
+"The William Blakes"
+]
 },
 {
 "artist": "Dorthe Gerlach – Live 2027",
@@ -31934,7 +33853,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/ztccood5/event_35454.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Isam B",
+"Jacob Dinesen",
+"Sys Bjerre",
+"Michael Falch",
+"Mathilde Falch",
+"Caroline Henderson",
+"Tina Dickow",
+"Chief 1"
+]
 },
 {
 "artist": "Jonas Due",
@@ -31954,7 +33883,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 67223472,
 "area": "Indre By",
 "seen": "",
 "img": "https://www.lafontaine.dk/wp-content/uploads/Jonas-Due-1920.jpg",
@@ -31982,7 +33911,17 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/10/mas-falkoner-fb-cover.jpg",
-"th": null
+"th": null,
+"rel": [
+"Noah Carter",
+"Artigeardit",
+"wicky",
+"Lille Fucker",
+"Maluda",
+"Føns",
+"Wesmo",
+"Thor Farlov"
+]
 },
 {
 "artist": "Nordic Noise 2027 | 7.-8. MAJ",
@@ -32150,7 +34089,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b16b03f9b4ba74a14bcb679_1900x1900-000000-80-0-0-1-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Pineapple Thief",
+"Antimatter"
+]
 },
 {
 "artist": "New Orleans Jam Session",
@@ -32294,7 +34237,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/zshepoqg/event_35226.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Loui Henderson",
+"Gobs",
+"Asger",
+"Sofie1998",
+"Albert Heath",
+"Ankerstjerne",
+"Mads Christian",
+"Ida Just"
+]
 },
 {
 "artist": "A Colossal Weekend 2027",
@@ -32486,7 +34439,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/06/Millie-Manders-and-the-Shutup-Photo-1-800x525.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Interrupters"
+]
 },
 {
 "artist": "Sean Rowe (US)",
@@ -32726,7 +34682,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/c0sku5gy/event_35418.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Katinka",
+"Thomas Buttenschøn",
+"Søs Fenger",
+"Johnny Deluxe",
+"Dorthe Gerlach",
+"Nikolaj Steen",
+"MC Einar",
+"Michael Falch"
+]
 },
 {
 "artist": "Bowie (breaking) Glass",
@@ -32943,7 +34909,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b224cb463e409b028cec6ca_GinneMarker_Press_SebastianApel-2495%20(2)-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Cæcilie Norby"
+]
 },
 {
 "artist": "Rumours of Fleetwood Mac – 50TH ANNIVERSARY 2027",
@@ -33036,7 +35005,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 186636307,
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_d444e2668f6f4e2d9b4f92e10aedf6bc~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/Geo_pjaserna_SQ.jpg",
@@ -33064,7 +35033,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/r/e/c/03d2ba79-3754-4b75-84a8-9a0ca0036a8d.jpg",
-"th": "https://dynamicmedia.livenationinternational.com/r/e/c/03d2ba79-3754-4b75-84a8-9a0ca0036a8d.jpg?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/r/e/c/03d2ba79-3754-4b75-84a8-9a0ca0036a8d.jpg?width=800",
+"rel": [
+"Dirty Honey"
+]
 },
 {
 "artist": "Jam Night @ The Drop",
@@ -33112,7 +35084,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/keqpth31/event_35515.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Sys Bjerre",
+"Moonjam",
+"Kaya Brüel",
+"MC Einar",
+"Nikolaj Steen",
+"Nikolaj og Piloterne",
+"Souvenirs"
+]
 },
 {
 "artist": "Ayyuka + Peddaba",
@@ -33328,7 +35310,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_IdaJust_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Fríða Saiya",
+"Loui Henderson",
+"Mads Christian",
+"Kedde",
+"Kalaset",
+"Katinka",
+"Svea S",
+"Sofie1998"
+]
 },
 {
 "artist": "Kathrine Windfeld Sextet - Oliver Nelson's Music",
@@ -33376,7 +35368,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/58d816d79f9690bd536615717dd90132-scaled.jpeg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/11/58d816d79f9690bd536615717dd90132-768x432.jpeg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/11/58d816d79f9690bd536615717dd90132-768x432.jpeg",
+"rel": [
+"Revocation",
+"Meshuggah"
+]
 },
 {
 "artist": "PRESS PLAY ON TAPE",
@@ -33396,7 +35392,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 1167,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b1aac90402d0839b86e0da0_new_poster_hotel_cecil_flat_2400-p-800.jpg",
@@ -33472,7 +35468,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Tobias_Sten_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Synne Vo"
+]
 },
 {
 "artist": "Midori Takada & Jakob Bro – From Such A Blue Sky / かくも青き空から JP/DK",
@@ -33554,17 +35553,17 @@ let D=[
 "price_min": 225,
 "price_max": 225,
 "price_text": "225 kr. inkl. gebyr",
-"genre": "elektronisk",
+"genre": "andet",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/country-night-3",
 "id": "23718fa220",
 "q": "Country Night",
-"listeners": 422,
-"fans": 422,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 270761372,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6afebae9f28ffcae1804fc9a_Hotel%20Cecil%202027.05.22%20Country%20Night%20web_1920%20x%201080-p-800.jpg",
@@ -33592,7 +35591,13 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/WEB%2520%252B%2520BILLETTO_4_2.png.avif?itok=f7iXgdGH",
-"th": null
+"th": null,
+"rel": [
+"Lakes & Fires",
+"Sholto",
+"Dina Ögon",
+"Skinshape"
+]
 },
 {
 "artist": "Ébène Kvartetten: Beethovens strygekvartetter (6:6)",
@@ -33664,7 +35669,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/09/The-Pineapple-Thief_Danmark-2027-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/09/The-Pineapple-Thief_Danmark-2027-768x512.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/09/The-Pineapple-Thief_Danmark-2027-768x512.jpg",
+"rel": [
+"Lunatic Soul",
+"Antimatter"
+]
 },
 {
 "artist": "Midori Takada & Jakob Bro – From Such A Blue Sky / かくも青き空から JP/DK",
@@ -33712,7 +35721,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/quicksandpres.PNG?itok=EmGV4wXG",
-"th": null
+"th": null,
+"rel": [
+"The Meffs"
+]
 },
 {
 "artist": "MammaMia, Don´t Stop Me Now – Et Hyldest Show Til ABBA & Queen",
@@ -33808,7 +35820,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_BessAtwell_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Marika Hackman"
+]
 },
 {
 "artist": "Rogê US/BR",
@@ -33904,7 +35919,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_NaimaBock_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Bianca Steck",
+"This is The Kit",
+"Kevin Morby"
+]
 },
 {
 "artist": "Testmann Jazz",
@@ -34164,11 +36184,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 4672716,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_TomasH%C3%83%C2%B8ffding_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Barselona",
+"Elsked",
+"School of X",
+"Emma Sehested Høeg",
+"eee gee",
+"Knægt",
+"Rigmor",
+"Bisse"
+]
 },
 {
 "artist": "Creekbed Carter Hogan",
@@ -34216,7 +36246,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/Love-Shop-go-e1797324220257.jpg",
-"th": null
+"th": null,
+"rel": [
+"Claus Hempler",
+"Magtens Korridorer",
+"Bisse",
+"Mikael Simpson",
+"Tue West",
+"moi Caprice",
+"Frede Fup",
+"Ibens"
+]
 },
 {
 "artist": "Rachmaninov og Rimskij-Korsakov",
@@ -34260,7 +36300,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 179825,
+"deezer_id": null,
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639319739189353054/face-to-face-elton-john-and-billy-joel-tribute.JPG?width=1024&height=512&format=JPG&mode=crop",
@@ -34336,7 +36376,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/LoveShop_Hjemmeside_Kalender_2026-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Claus Hempler",
+"Magtens Korridorer",
+"Bisse",
+"Mikael Simpson",
+"Tue West",
+"moi Caprice",
+"Frede Fup",
+"Ibens"
+]
 },
 {
 "artist": "Søren Baun",
@@ -34562,7 +36612,7 @@ let D=[
 "price_min": 225,
 "price_max": 225,
 "price_text": "225 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "rock",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/marius-ziska",
 "id": "d272252f7c",
@@ -34572,7 +36622,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 4340153,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ae0c2fae0d6577c72b479bc_AURAMyndir-Marius-III-web-p-800.jpeg",
@@ -34600,7 +36650,10 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/12/2027.05.29-SHOLTO-800x1000-1.png",
-"th": null
+"th": null,
+"rel": [
+"Theodor"
+]
 },
 {
 "artist": "Klassiske minikoncerter for små lyttere",
@@ -34696,7 +36749,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Mansur_Brown_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"MUSViT"
+]
 },
 {
 "artist": "Brakence",
@@ -34768,7 +36824,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_85c9677984b548c98f8edd817247c0e0~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/jalessa_SQ.jpg",
-"th": null
+"th": null,
+"rel": [
+"Jordan Rakei",
+"Madison McFerrin"
+]
 },
 {
 "artist": "Jam Night @ The Drop",
@@ -34864,7 +36924,12 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://networksites.livenationinternational.com/networksites/ginn4wn2/1920x1080.png",
-"th": "https://networksites.livenationinternational.com/networksites/ginn4wn2/1920x1080.png?width=800"
+"th": "https://networksites.livenationinternational.com/networksites/ginn4wn2/1920x1080.png?width=800",
+"rel": [
+"Tony Ann",
+"Andrea Vanzo",
+"Ólafur Arnalds"
+]
 },
 {
 "artist": "Leon Bridges",
@@ -34888,7 +36953,12 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/11/768x394.png",
-"th": null
+"th": null,
+"rel": [
+"Jacob Banks",
+"Jordan Rakei",
+"The Teskey Brothers"
+]
 },
 {
 "artist": "Longhorn CPH",
@@ -34960,7 +37030,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_TheWilliamBlakes_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Turboweekend",
+"Fallulah",
+"The Floor Is Made Of Lava"
+]
 },
 {
 "artist": "Longhorn CPH",
@@ -35032,7 +37107,11 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/4986/js_alive_content_day-000095780004.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Masego",
+"Sasha Keable"
+]
 },
 {
 "artist": "Rod Stewart: The Final Encore",
@@ -35080,7 +37159,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5115/mm-695_final_-_gretchen_lanham.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Ministry"
+]
 },
 {
 "artist": "New Orleans Jam Session",
@@ -35464,7 +37546,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/SteelPanther_2026_1-Photo-by-Dave-Jackson.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/12/SteelPanther_2026_1-Photo-by-Dave-Jackson-768x432.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/12/SteelPanther_2026_1-Photo-by-Dave-Jackson-768x432.jpg",
+"rel": [
+"Ugly Kid Joe"
+]
 },
 {
 "artist": "GREG FREEMAN",
@@ -35488,7 +37573,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://loppen.dk/sites/default/files/styles/wide-image/public/Greg%20FreemanPressPhoto.jpg?itok=5Z-iJ9gg",
-"th": null
+"th": null,
+"rel": [
+"This Is Lorelei",
+"Hudson Freeman",
+"Wishy"
+]
 },
 {
 "artist": "DIIV",
@@ -35512,7 +37602,13 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_kalender_DIIV_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Iceage",
+"Protomartyr",
+"Getdown Services",
+"Wishy"
+]
 },
 {
 "artist": "Mahlers 5. symfoni",
@@ -35560,7 +37656,14 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/3996_0036-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/12/3996_0036-768x509.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/12/3996_0036-768x509.jpg",
+"rel": [
+"Passenger",
+"Noah Gundersen",
+"Amble",
+"Keywest",
+"Joshua Radin"
+]
 },
 {
 "artist": "Rob Luft / Anders Jormin / Jon Fält",
@@ -35632,7 +37735,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Iron&Wine_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Tallest Man On Earth",
+"José González"
+]
 },
 {
 "artist": "Rob Luft / Anders Jormin / Jon Fält",
@@ -35680,7 +37787,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/5upf0zyl/dirty-projecrors_foto-matthew-reamer_2550x1275.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Moses Hightower"
+]
 },
 {
 "artist": "The Interrupters",
@@ -35704,7 +37814,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Theinterpreturs_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Millie Manders and The Shutup",
+"Mad Caddies"
+]
 },
 {
 "artist": "Sam Barber",
@@ -35801,7 +37915,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/11/Aaron-Ehinger-25.08.10-Wilco-SaltShed-16-scaled.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/11/Aaron-Ehinger-25.08.10-Wilco-SaltShed-16-768x549.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/11/Aaron-Ehinger-25.08.10-Wilco-SaltShed-16-768x549.jpg",
+"rel": [
+"Ryley Walker",
+"The Flaming Lips"
+]
 },
 {
 "artist": "Testmann Jazz",
@@ -35907,7 +38025,7 @@ let D=[
 "price_min": 275,
 "price_max": 275,
 "price_text": "275 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "jazz",
 "sold_out": false,
 "url": "https://www.brementeater.dk/datoer/ibrahim-electric-5l57j",
 "id": "3042ad9438",
@@ -35917,7 +38035,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 116184,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6b195be7a911af16da1ffd3a_6939fbbb2a673a86bd4ded2d_68a41dde216471dffb6726f4_IbrahimPress2024-2-2-p-800.jpeg",
@@ -35965,7 +38083,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 2743131,
 "area": "Indre By",
 "seen": "",
 "img": "https://static.wixstatic.com/media/0171dd_8820670ab9d14bccb0002677e4258b53~mv2.jpg/v1/fill/w_748,h_748,al_c,q_85/fleming_agerskov_SQ.jpg",
@@ -36017,7 +38135,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6a7d76093bb03bfd42d78eb0_250827_RG_JO_Shot_06_007_retouch_220126-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Diana Krall",
+"Silje Nergaard"
+]
 },
 {
 "artist": "Miriam Mandipira & The Soul Family",
@@ -36027,7 +38149,7 @@ let D=[
 "price_min": 310,
 "price_max": 310,
 "price_text": "310 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "soul/funk",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/miriam-mandipira-the-soul-family-5",
 "id": "9ef31601c3",
@@ -36037,7 +38159,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 76085102,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6aea00ed384883abf3f0c7dd_Hotel%20Cecil%202027%20Miriam%20Mandipira%20web_1920%20x%201080-p-800.jpeg",
@@ -36065,7 +38187,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/zxnhelgr/event_36220.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Leonard Cohen"
+]
 },
 {
 "artist": "Christopher Cross – CJF 2027",
@@ -36089,7 +38214,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/kgdffzes/event_35991.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Paul Carrack"
+]
 },
 {
 "artist": "Little North",
@@ -36209,7 +38337,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/iadehfze/event_35508.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Tindersticks"
+]
 },
 {
 "artist": "Nickelback: Everything Under The Sun",
@@ -36281,7 +38412,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/12/david-kushner-768x394-1.jpg",
-"th": null
+"th": null,
+"rel": [
+"Isak Danielson"
+]
 },
 {
 "artist": "Chanel Beads",
@@ -36305,7 +38439,13 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_ChanelBeads_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Fine",
+"June McDoom",
+"shinyhunt",
+"Snuggle"
+]
 },
 {
 "artist": "Kevin Morby",
@@ -36329,7 +38469,16 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_KALENDER_KEVIN_MORBY_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"This is The Kit",
+"Warhaus",
+"Beth Orton",
+"Julia Jacklin",
+"José González",
+"The Tallest Man On Earth",
+"Naima Bock"
+]
 },
 {
 "artist": "Tre mand og en opera",
@@ -36445,11 +38594,16 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 249371322,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Legobygger_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Bogfinkevej",
+"Thor Farlov",
+"Artigeardit"
+]
 },
 {
 "artist": "Chris Minh Doky - Live 2027",
@@ -36497,7 +38651,14 @@ let D=[
 "area": "Nørrebro",
 "seen": "",
 "img": "https://rust.dk/wp-content/uploads/2026/11/05.jpg",
-"th": null
+"th": null,
+"rel": [
+"Ductape",
+"Lone Assembly",
+"Nite",
+"Then Comes Silence",
+"Sally Dige"
+]
 },
 {
 "artist": "Lars Winnerbäck",
@@ -36522,6 +38683,9 @@ let D=[
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_LarsWinnerbacl_2027-1200x630.jpg",
 "th": null,
+"rel": [
+"Lisa Nilsson"
+],
 "waitlist": true
 },
 {
@@ -36570,7 +38734,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/t/w/c/698416c9-9a8f-4752-8960-097fd8a0107e.jpg",
-"th": "https://dynamicmedia.livenationinternational.com/t/w/c/698416c9-9a8f-4752-8960-097fd8a0107e.jpg?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/t/w/c/698416c9-9a8f-4752-8960-097fd8a0107e.jpg?width=800",
+"rel": [
+"Michael Learns To Rock"
+]
 },
 {
 "artist": "Siamese",
@@ -36594,7 +38761,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/Siamese-Band-Photo-1_Credit-Anna-Borgkvist-1024x683.png",
-"th": "https://ab-b.dk/wp-content/uploads/2026/12/Siamese-Band-Photo-1_Credit-Anna-Borgkvist-768x512.png"
+"th": "https://ab-b.dk/wp-content/uploads/2026/12/Siamese-Band-Photo-1_Credit-Anna-Borgkvist-768x512.png",
+"rel": [
+"Catch Your Breath"
+]
 },
 {
 "artist": "The Savage Rose",
@@ -36618,7 +38788,11 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Savage_Rose_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Claus Hempler",
+"Love Shop"
+]
 },
 {
 "artist": "Sivert Høyem",
@@ -36642,7 +38816,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/foto%20Marthe%20Vannebo-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Heather Nova"
+]
 },
 {
 "artist": "All Time Low",
@@ -36690,7 +38867,10 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_TheChats_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"The Meffs"
+]
 },
 {
 "artist": "Bathsheba",
@@ -36714,7 +38894,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b19364d08ffff9c0afb7ac6_04_272-2-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Fenja",
+"Mekdes",
+"Jada",
+"Mads Langer",
+"Daniel Schulz",
+"Drew Sycamore",
+"Fallulah",
+"Aura Dione"
+]
 },
 {
 "artist": "Copenhagen Metal Fest – Temadag",
@@ -36762,7 +38952,13 @@ let D=[
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639319741309564642/billede-2.jpg?width=1024&height=512&format=jpg&mode=crop",
-"th": null
+"th": null,
+"rel": [
+"Mads Christian",
+"Johnny Deluxe",
+"Burhan G",
+"Skullclub"
+]
 },
 {
 "artist": "Fallulah",
@@ -36786,7 +38982,16 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/xv2nqeda/event_35447.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Alex Vargas",
+"Turboweekend",
+"Lucky Lo",
+"Jada",
+"Calby",
+"The William Blakes",
+"Bathsheba"
+]
 },
 {
 "artist": "Copenhagen Metal Fest – Dag 1",
@@ -36830,7 +39035,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 193585,
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639319742765709052/hi-res_pligtenkalder_pressefoto.jpg?width=1024&height=512&format=jpg&mode=crop",
@@ -36954,7 +39159,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/3kspydcr/event_35465.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Mads Langer",
+"Drew Sycamore",
+"Fallulah",
+"One Two",
+"Tina Dickow",
+"Jada",
+"Jonah Blacksmith",
+"Lukas Graham"
+]
 },
 {
 "artist": "Alex Vargas – Solo 2027",
@@ -36978,7 +39193,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/3kspydcr/event_35465.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Mads Langer",
+"Drew Sycamore",
+"Fallulah",
+"One Two",
+"Tina Dickow",
+"Jada",
+"Jonah Blacksmith",
+"Lukas Graham"
+]
 },
 {
 "artist": "Kpop Demon Hunters",
@@ -37027,6 +39252,16 @@ let D=[
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/3kspydcr/event_35465.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Mads Langer",
+"Drew Sycamore",
+"Fallulah",
+"One Two",
+"Tina Dickow",
+"Jada",
+"Jonah Blacksmith",
+"Lukas Graham"
+],
 "waitlist": true
 },
 {
@@ -37047,11 +39282,17 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 237045421,
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Emma_Winther_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Mads Langer",
+"Burhan G",
+"Andreas Odbjerg",
+"Jonah Blacksmith"
+]
 },
 {
 "artist": "The Teskey Brothers",
@@ -37075,7 +39316,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5056/ttb_by_ian_laidlaw-1.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Leon Bridges"
+]
 },
 {
 "artist": "Carl Knast",
@@ -37095,11 +39339,17 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 7486222,
 "area": "Indre By",
 "seen": "",
 "img": "https://pumpehuset.dk/wp-content/uploads/carl-knast-e1797240000890.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Skinz",
+"Gobs",
+"Oskar Witt",
+"Patina"
+]
 },
 {
 "artist": "Konvent",
@@ -37123,7 +39373,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": null,
-"th": null
+"th": null,
+"rel": [
+"Witch Club Satan"
+]
 },
 {
 "artist": "Michael Falch – Ind i mørket igen",
@@ -37143,11 +39396,21 @@ let D=[
 "pic": "https://cdn-images.dzcdn.net/images/artist/d9946cebfad6b417542c4bf2f6d36b77/250x250-000000-80-0-0.jpg",
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 187641,
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/arblvnfy/event_35201.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Moonjam",
+"Søs Fenger",
+"MC Einar",
+"Danser Med Drenge",
+"Mathilde Falch",
+"Back to Back",
+"Hotel Hunger",
+"Rikke Thomsen"
+]
 },
 {
 "artist": "Shubberne",
@@ -37244,7 +39507,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/1400%2520x%2520552%2520%25288%2529.png.avif?itok=e_jPb-G1",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Søs Fenger",
+"Back to Back",
+"Sys Bjerre",
+"MC Einar",
+"Humleridderne",
+"Moonjam",
+"Thomas Buttenschøn"
+]
 },
 {
 "artist": "Michael Falch – Ind i mørket igen",
@@ -37264,11 +39537,21 @@ let D=[
 "pic": "https://cdn-images.dzcdn.net/images/artist/d9946cebfad6b417542c4bf2f6d36b77/250x250-000000-80-0-0.jpg",
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 187641,
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/arblvnfy/event_35201.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Moonjam",
+"Søs Fenger",
+"MC Einar",
+"Danser Med Drenge",
+"Mathilde Falch",
+"Back to Back",
+"Hotel Hunger",
+"Rikke Thomsen"
+]
 },
 {
 "artist": "Diana Krall",
@@ -37293,6 +39576,11 @@ let D=[
 "seen": "",
 "img": "https://www.kglteater.dk/media/dgdhxe2y/diana-krall-promo-hi-rez-jpeg.jpg?rxy=0.4379968203497615,0.29411764705882354&width=1200&height=630&format=webp&v=1dd80cd58886e10",
 "th": null,
+"rel": [
+"Silje Nergaard",
+"Stacey Kent",
+"Judith Owen"
+],
 "waitlist": true
 },
 {
@@ -37389,7 +39677,12 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5060/meshuggah_band_photo_2027_silhouettes.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Revocation",
+"Cannibal Corpse",
+"Neckbreakker"
+]
 },
 {
 "artist": "Wesmo",
@@ -37413,7 +39706,16 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Wesmo_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Artigeardit",
+"Noah Carter",
+"Mas",
+"wicky",
+"Lille Fucker",
+"Føns",
+"2Tiltango"
+]
 },
 {
 "artist": "Slayyyter: wor$t man in the world tour",
@@ -37529,11 +39831,20 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 11427834,
 "area": "Lyngby",
 "seen": "",
 "img": "https://templet.dk/content/uploads/2026/10/web_templet-1.png",
-"th": "https://templet.dk/content/uploads/2026/10/web_templet-1-768x399.png"
+"th": "https://templet.dk/content/uploads/2026/10/web_templet-1-768x399.png",
+"rel": [
+"Patina",
+"Legobygger123",
+"Emil Kruse",
+"Barselona",
+"Marie Key",
+"Svea S",
+"Marcus.wav"
+]
 },
 {
 "artist": "Simone Tang",
@@ -37581,7 +39892,15 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA-SPDS-Web01-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Brimheim",
+"Oskar Witt",
+"School of X",
+"eee gee",
+"moi Caprice",
+"Pumpegris"
+]
 },
 {
 "artist": "Paul Carrack",
@@ -37605,7 +39924,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/11/pc-falkoner-768x394px.jpg",
-"th": null
+"th": null,
+"rel": [
+"Christopher Cross"
+]
 },
 {
 "artist": "DR Symfoniorkestret & Oh Land – Årstiderne som aldrig før",
@@ -37701,7 +40023,15 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA-SPDS-Web01-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Brimheim",
+"Oskar Witt",
+"School of X",
+"eee gee",
+"moi Caprice",
+"Pumpegris"
+]
 },
 {
 "artist": "Skinz",
@@ -37725,7 +40055,17 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": null,
-"th": null
+"th": null,
+"rel": [
+"Gobs",
+"Olivver",
+"Albert Heath",
+"Carl Knast",
+"Annika",
+"Marstein",
+"Asger",
+"Oskar Witt"
+]
 },
 {
 "artist": "Randi Laubek",
@@ -37749,7 +40089,12 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6b03f3a5d520ad609117fffc_1794904857-feature_35753-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tina Dickow",
+"Tue West",
+"Marie Key"
+]
 },
 {
 "artist": "Agnes Obel",
@@ -37773,7 +40118,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://www.kglteater.dk/media/oogd5sse/agnes-opel-4k.jpeg?rxy=0.4025701212770662,0.7528004485701826&width=1200&height=630&format=webp&v=1dd4044fd7b8f70",
-"th": null
+"th": null,
+"rel": [
+"Hermanos Gutiérrez",
+"José González"
+]
 },
 {
 "artist": "Babykoncert med Malene Kjærgaard",
@@ -37821,7 +40170,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_LeaRomea_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Thor Farlov",
+"Elsked",
+"Sira Jovina",
+"Olivver",
+"Artigeardit",
+"Annika",
+"Oskar Witt",
+"2Tiltango"
+]
 },
 {
 "artist": "Sofie1998",
@@ -37845,7 +40204,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Sofie1998_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Andreas Odbjerg",
+"Mads Christian",
+"Asger",
+"Svea S",
+"Rosa",
+"Loui Henderson",
+"Ida Just",
+"Kedde"
+]
 },
 {
 "artist": "The Orchestra",
@@ -37860,12 +40229,12 @@ let D=[
 "url": "https://ab-b.dk/k/the-orchestra/",
 "id": "04570a5878",
 "q": "The Orchestra",
-"listeners": 60,
-"fans": 60,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 116611,
+"deezer_id": null,
 "area": "Amager",
 "seen": "",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/processed-22F31FFC-05C5-4746-B437-36C6D821D4A2-scaled.jpeg",
@@ -37893,7 +40262,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/p/o/m/cf8e5c29-189a-4bb1-85cd-097ccf848711.jpg",
-"th": "https://dynamicmedia.livenationinternational.com/p/o/m/cf8e5c29-189a-4bb1-85cd-097ccf848711.jpg?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/p/o/m/cf8e5c29-189a-4bb1-85cd-097ccf848711.jpg?width=800",
+"rel": [
+"Jonathan",
+"Marstein",
+"Olivver",
+"Rosa",
+"Sira Jovina",
+"Skinz",
+"Thor Farlov",
+"Kedde"
+]
 },
 {
 "artist": "Bogfinkevej",
@@ -37903,7 +40282,7 @@ let D=[
 "price_min": 275,
 "price_max": 275,
 "price_text": "275 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "hiphop",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/bogfinkevej26",
 "id": "7578817812",
@@ -37913,11 +40292,20 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 11427834,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6ad87a12b1fee9b7125fdccb_Hotel%20Cecil%202027%20Bogfinkevej%20web_1920%20x%201080-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Patina",
+"Legobygger123",
+"Emil Kruse",
+"Barselona",
+"Marie Key",
+"Svea S",
+"Marcus.wav"
+]
 },
 {
 "artist": "The BOWIE Tribute",
@@ -37966,6 +40354,16 @@ let D=[
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/p/o/m/cf8e5c29-189a-4bb1-85cd-097ccf848711.jpg",
 "th": "https://dynamicmedia.livenationinternational.com/p/o/m/cf8e5c29-189a-4bb1-85cd-097ccf848711.jpg?width=800",
+"rel": [
+"Jonathan",
+"Marstein",
+"Olivver",
+"Rosa",
+"Sira Jovina",
+"Skinz",
+"Thor Farlov",
+"Kedde"
+],
 "waitlist": true
 },
 {
@@ -38053,9 +40451,9 @@ let D=[
 "url": "https://brugbyen.kk.dk/det-sker/enjoy-the-silence",
 "id": "f3fc8200f4",
 "q": "Enjoy The Silence",
-"listeners": 1254,
-"fans": 1254,
-"pic": "https://cdn-images.dzcdn.net/images/artist/59e8a801aa7921a6ec6e346e956cb83c/250x250-000000-80-0-0.jpg",
+"listeners": null,
+"fans": null,
+"pic": null,
 "deal": false,
 "spotify_id": null,
 "deezer_id": null,
@@ -38110,7 +40508,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/uwunkqj1/event_36081.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Theodor",
+"Skinshape"
+]
 },
 {
 "artist": "TIll Lindemann",
@@ -38158,7 +40560,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5092/wt_rahi_rezvani_2026_1.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Tarja Turunen"
+]
 },
 {
 "artist": "Hanne Boel & Carsten Dahl",
@@ -38206,7 +40611,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5099/2024_by_greg_waterman.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Mike Andersen"
+]
 },
 {
 "artist": "Pink Floyd History",
@@ -38254,7 +40662,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b095b45ce54a8d7e54e560f_Ductape_2026_III-p-800.png",
-"th": null
+"th": null,
+"rel": [
+"Traitrs",
+"Then Comes Silence"
+]
 },
 {
 "artist": "HAEVN",
@@ -38279,6 +40691,9 @@ let D=[
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/4y2h3skx/event_35542.jpg?mode=crop&width=1200&height=630&quality=80",
 "th": null,
+"rel": [
+"Ry X"
+],
 "waitlist": true
 },
 {
@@ -38327,7 +40742,10 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/4y2h3skx/event_35542.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Ry X"
+]
 },
 {
 "artist": "Emil Kruse",
@@ -38351,7 +40769,14 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_EmilKruse_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Elsked",
+"Bogfinkevej",
+"Calby",
+"Oskar Witt",
+"Barselona"
+]
 },
 {
 "artist": "Blicher Hemmer Gadd",
@@ -38399,7 +40824,14 @@ let D=[
 "area": "Refshaleøen",
 "seen": "",
 "img": "https://poolen.dk/wp-content/uploads/1-MAIN-web-1.webp",
-"th": null
+"th": null,
+"rel": [
+"Dawn Of Demise",
+"Carcass",
+"Revocation",
+"Undergang",
+"Meshuggah"
+]
 },
 {
 "artist": "Milling & Molbech - Madonna – Historien bag musikken du elsker",
@@ -38471,7 +40903,11 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/4937/rune_landskab.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Elsked",
+"Ankerstjerne"
+]
 },
 {
 "artist": "Carl Nielsen International Chamber Music Competition 2027 – Finale",
@@ -38543,7 +40979,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://networksites.livenationinternational.com/networksites/z10jqzb0/1920x1080_utekst.png",
-"th": "https://networksites.livenationinternational.com/networksites/z10jqzb0/1920x1080_utekst.png?width=800"
+"th": "https://networksites.livenationinternational.com/networksites/z10jqzb0/1920x1080_utekst.png?width=800",
+"rel": [
+"Bruce Dickinson",
+"Megadeth"
+]
 },
 {
 "artist": "Tony Ann",
@@ -38567,7 +41007,11 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/wrvls0f5/event_35910.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Ludovico Einaudi",
+"Andrea Vanzo"
+]
 },
 {
 "artist": "1991 – En hyldest til 90’ernes største musikår",
@@ -38587,7 +41031,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 525388,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.tivoli.dk/media/yj0g4akp/1991-tivoli_1200-x-630-meta.jpg?height=450&width=800&format=jpeg&quality=75",
@@ -38611,7 +41055,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 525388,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.tivoli.dk/media/yj0g4akp/1991-tivoli_1200-x-630-meta.jpg?height=450&width=800&format=jpeg&quality=75",
@@ -38635,7 +41079,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 525388,
+"deezer_id": null,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.tivoli.dk/media/yj0g4akp/1991-tivoli_1200-x-630-meta.jpg?height=450&width=800&format=jpeg&quality=75",
@@ -38659,7 +41103,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 12923855,
 "area": "Hvidovre",
 "seen": "",
 "img": "https://cdn.hvidovre.dk/hvidovrekommune/Media/639319752102063045/karlkristian_fb.jpg?width=1024&height=512&format=jpg&mode=crop",
@@ -38687,7 +41131,12 @@ let D=[
 "area": "Amager",
 "seen": "2026-12-29",
 "img": "https://ab-b.dk/wp-content/uploads/2026/12/1920x10802.jpg",
-"th": "https://ab-b.dk/wp-content/uploads/2026/12/1920x10802-768x432.jpg"
+"th": "https://ab-b.dk/wp-content/uploads/2026/12/1920x10802-768x432.jpg",
+"rel": [
+"Søs Fenger",
+"Ibens",
+"ibens"
+]
 },
 {
 "artist": "Allan Olsen: solo",
@@ -38735,7 +41184,17 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5023/ankerstjerne.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Asger",
+"Svea S",
+"Burhan G",
+"Gobs",
+"Niarn",
+"Albert Heath",
+"Rune Rask",
+"Johnny Deluxe"
+]
 },
 {
 "artist": "The Story of Country",
@@ -38779,11 +41238,17 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 61496142,
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/4vlgjg2i/event_36108.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Danser Med Drenge",
+"Michael Falch",
+"Jacob Dinesen",
+"Moonjam"
+]
 },
 {
 "artist": "Ministry of Sound Classical",
@@ -38877,11 +41342,20 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 7428808,
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/lfbp31tj/event_35993.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Jonah Blacksmith",
+"Juncker",
+"Dorthe Gerlach",
+"Rikke Thomsen",
+"Ester Brohus",
+"Mathilde Falch",
+"Michael Falch"
+]
 },
 {
 "artist": "Mathilde Falch",
@@ -38891,7 +41365,7 @@ let D=[
 "price_min": 290,
 "price_max": 290,
 "price_text": "290 kr. inkl. gebyr",
-"genre": "andet",
+"genre": "rock",
 "sold_out": false,
 "url": "https://www.hotelcecil.dk/datoer/mathilde-falch-2",
 "id": "86df5580db",
@@ -38901,11 +41375,21 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 4717518,
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b17fe4690ce2768544b141e_9-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Dorthe Gerlach",
+"Hotel Hunger",
+"Mattias Kolstrup",
+"Chief 1",
+"Sys Bjerre",
+"Juncker",
+"Jacob Dinesen"
+]
 },
 {
 "artist": "Karen Mukupa",
@@ -39097,7 +41581,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/vbqghv0t/event_35732.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"Fallulah",
+"Mellemblond",
+"Brimheim",
+"eee gee",
+"Claus Hempler",
+"Tina Dickow",
+"Alex Vargas"
+]
 },
 {
 "artist": "Led Zeppelin Jam",
@@ -39112,8 +41606,8 @@ let D=[
 "url": "https://poolen.dk/concerts/led-zeppelin-jam/",
 "id": "f531b972e9",
 "q": "Led Zeppelin Jam",
-"listeners": 51,
-"fans": 51,
+"listeners": null,
+"fans": null,
 "pic": null,
 "deal": false,
 "spotify_id": null,
@@ -39169,7 +41663,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/11/block.jpg",
-"th": null
+"th": null,
+"rel": [
+"Sys Bjerre"
+]
 },
 {
 "artist": "Katrine Schmidt",
@@ -39189,7 +41686,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 11800235,
 "area": "Amager",
 "seen": "",
 "img": "https://brugbyen.kk.dk/sites/default/files/styles/event_hero_desktop/public/katrineschmidt_fb.jpg.avif?itok=Iu5Umefv",
@@ -39217,7 +41714,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/11/block.jpg",
-"th": null
+"th": null,
+"rel": [
+"Sys Bjerre"
+]
 },
 {
 "artist": "Queen Machine",
@@ -39261,7 +41761,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": 4822,
+"deezer_id": null,
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/yk4nr1tc/event_35970.jpg?mode=crop&width=1200&height=630&quality=80",
@@ -39285,7 +41785,7 @@ let D=[
 "pic": null,
 "deal": false,
 "spotify_id": null,
-"deezer_id": null,
+"deezer_id": 4051056,
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/uxophp30/event_35291.jpg?mode=crop&width=1200&height=630&quality=80",
@@ -39313,7 +41813,12 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_BruceDickinson_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Dream Theater",
+"Saxon",
+"Megadeth"
+]
 },
 {
 "artist": "the BOWIE tribute",
@@ -39409,7 +41914,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/e/w/l/30736438-787b-4209-bea3-268cbde62d0c.jpg",
-"th": "https://dynamicmedia.livenationinternational.com/e/w/l/30736438-787b-4209-bea3-268cbde62d0c.jpg?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/e/w/l/30736438-787b-4209-bea3-268cbde62d0c.jpg?width=800",
+"rel": [
+"Barselona",
+"Kalaset",
+"Fabräk",
+"Hugorm",
+"Patina",
+"Andreas Odbjerg",
+"Carlina de Place",
+"Katinka"
+]
 },
 {
 "artist": "the BOWIE tribute",
@@ -39457,7 +41972,17 @@ let D=[
 "area": "Frederiksberg",
 "seen": "2026-12-29",
 "img": "https://falkonersalen.dk/wp-content/uploads/2026/11/bette-768x394-1.png",
-"th": null
+"th": null,
+"rel": [
+"Carlina de Place",
+"Barselona",
+"Sira Jovina",
+"Calby",
+"Jada",
+"Mekdes",
+"Emma Sehested Høeg",
+"Andreas Odbjerg"
+]
 },
 {
 "artist": "Søren Huss & Danmarks Underholdningsorkester",
@@ -39505,7 +42030,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5068/the_dead_south_-_20260314.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Hayseed Dixie"
+]
 },
 {
 "artist": "One Two",
@@ -39529,7 +42057,15 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://dynamicmedia.livenationinternational.com/a/t/w/d2cc614e-9290-47e5-99e1-e541a8e310fa.jpg",
-"th": "https://dynamicmedia.livenationinternational.com/a/t/w/d2cc614e-9290-47e5-99e1-e541a8e310fa.jpg?width=800"
+"th": "https://dynamicmedia.livenationinternational.com/a/t/w/d2cc614e-9290-47e5-99e1-e541a8e310fa.jpg?width=800",
+"rel": [
+"Mads Langer",
+"Alex Vargas",
+"Ibens",
+"ibens",
+"Frede Fup",
+"Michael Falch"
+]
 },
 {
 "artist": "Thorbjørn Risager & The Black Tornado",
@@ -39553,7 +42089,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b12aba71848fd9e324764c8__DSC1712-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mike Andersen",
+"Mike Zito"
+]
 },
 {
 "artist": "Kanonenfieber",
@@ -39625,7 +42165,10 @@ let D=[
 "area": "Frederiksberg",
 "seen": "",
 "img": "https://kbhallen.dk/site/assets/files/5083/press_photo.1648x863.jpg",
-"th": null
+"th": null,
+"rel": [
+"Marc Almond"
+]
 },
 {
 "artist": "Thorbjørn Risager & The Black Tornado",
@@ -39649,7 +42192,11 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/6b12aba71848fd9e324764c8__DSC1712-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Mike Andersen",
+"Mike Zito"
+]
 },
 {
 "artist": "Knud Romer & Wash Your Dirty Money With My Art – “SIDSTE JUL\" 2027",
@@ -39721,7 +42268,17 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/VEGA_Kalender_Turboweekend_2027-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Mikael Simpson",
+"The Floor Is Made Of Lava",
+"Tina Dickow",
+"moi Caprice",
+"Fallulah",
+"Bisse",
+"The William Blakes",
+"Kellermensch"
+]
 },
 {
 "artist": "Kamelen",
@@ -39793,7 +42350,16 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/641838a4d314175a56a25696/67e59f156344d9109e8f0761_fallulah-p-800.jpg",
-"th": null
+"th": null,
+"rel": [
+"Alex Vargas",
+"Turboweekend",
+"Lucky Lo",
+"Jada",
+"Calby",
+"The William Blakes",
+"Bathsheba"
+]
 },
 {
 "artist": "Babykoncert med Malene Kjærgaard",
@@ -39841,7 +42407,10 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://www.kglteater.dk/media/snwhu4qc/lisa-nilsson.jpg?rxy=0.5386666666666666,0.44786729857819907&width=1200&height=630&format=webp&v=1dd9140fec46080",
-"th": null
+"th": null,
+"rel": [
+"Lars Winnerbäck"
+]
 },
 {
 "artist": "JONATHAN",
@@ -39865,7 +42434,15 @@ let D=[
 "area": "Vesterbro",
 "seen": "",
 "img": "https://payload.vega.dk/media/2026_kalender_JONATHAN-1200x630.jpg",
-"th": null
+"th": null,
+"rel": [
+"Annika",
+"Sira Jovina",
+"Thor Farlov",
+"Marstein",
+"Olivver",
+"Artigeardit"
+]
 },
 {
 "artist": "Electric Guitars",
@@ -39913,7 +42490,17 @@ let D=[
 "area": "Indre By",
 "seen": "",
 "img": "https://cdn.prod.website-files.com/63f897b5f1d7a60146b2b28a/6b1a90afb10bd19194a8f98a_5L4A4559-p-800.jpeg",
-"th": null
+"th": null,
+"rel": [
+"Michael Falch",
+"Søs Fenger",
+"Humleridderne",
+"Sys Bjerre",
+"Thomas Buttenschøn",
+"MC Einar",
+"Souvenirs",
+"Danser Med Drenge"
+]
 },
 {
 "artist": "Powerwolf: Moral & Madness World Tour",
@@ -40081,7 +42668,17 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/fenngy15/event_35930.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Drew Sycamore",
+"Lukas Graham",
+"Mekdes",
+"Fenja",
+"Alex Vargas",
+"Aura Dione",
+"Bathsheba",
+"Bette"
+]
 },
 {
 "artist": "Jada",
@@ -40105,10 +42702,20 @@ let D=[
 "area": "Amager",
 "seen": "",
 "img": "https://www.drkoncerthuset.dk/media/fenngy15/event_35930.jpg?mode=crop&width=1200&height=630&quality=80",
-"th": null
+"th": null,
+"rel": [
+"Drew Sycamore",
+"Lukas Graham",
+"Mekdes",
+"Fenja",
+"Alex Vargas",
+"Aura Dione",
+"Bathsheba",
+"Bette"
+]
 }
 ];
-const SNAP="29. december 2026 kl. 12:42";
+const SNAP="29. december 2026 kl. 13:03";
 const START="2026-12-29",END="2027-12-29";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
