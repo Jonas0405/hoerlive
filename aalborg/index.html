@@ -133,12 +133,10 @@ input[type=search]:focus~.kh,input[type=search]:not(:placeholder-shown)~.kh{opac
 .pc+.pc{border-left:1px solid var(--line)}
 .fs+.fs{margin-top:22px}
 .fs h3{margin:0 0 10px;font:600 14px/1.2 var(--sans)}
-.fs h3 small{margin-left:6px;font-size:12px;font-weight:500;color:var(--text-3)}
 .pls{display:flex;flex-wrap:wrap;gap:8px}
 .pl{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:0;background:var(--bg);color:var(--text);font-size:14.5px;font-weight:500}
 .pl[hidden]{display:none}
 @media(hover:hover){.pl:hover:not([disabled]):not([aria-pressed=true]){border-color:var(--rule);background:var(--hover)}}
-.pl small{font:500 14px/1 var(--sans);color:var(--text-3);font-variant-numeric:tabular-nums}
 .pl .sw{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gc,var(--text-3))}
 .pl[aria-pressed=true]{background:var(--inv);border-color:var(--inv);color:var(--on-inv);font-weight:700}
 .pl[aria-pressed=true] small{color:var(--on-inv)}
@@ -245,7 +243,6 @@ main{padding-bottom:56px;container:list/inline-size}
 .day+.day{margin-top:44px}
 .dmeta b{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;color:var(--text)}
 .drel{padding:3px 6px 2px;background:var(--inv);color:var(--on-inv);font-weight:700}
-.dc{margin-inline-start:auto;font-size:14px;color:var(--text-3)}
 .colh+.day .dh{border-top:0}
 ol.ev{list-style:none;margin:0;padding:0}
 .r{display:grid;grid-template-columns:var(--cols);grid-template-areas:"d a v g p x";gap:8px 20px;align-items:center;min-height:76px;padding:15px 0;border-bottom:1px solid var(--line);background:var(--rowbg);color:var(--fg);scroll-margin-top:96px;scroll-margin-bottom:24px}
@@ -265,16 +262,18 @@ ol.ev{list-style:none;margin:0;padding:0}
 @media(hover:hover){.r:hover .gt{--tagc:#000}}
 .p{grid-area:p;text-align:end;font:600 14.5px/1.3 var(--sans);color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
 .p.unk{white-space:normal}
-.p small{display:block;margin-top:4px;margin-inline-start:auto;max-width:15em;font:500 12.5px/1.3 var(--sans);text-transform:none;color:var(--fg3);white-space:normal}
 .p.unk{color:var(--fg3);font-weight:400}
 .dsw{grid-column:2/-1}
 .bd{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 2px;border:1px solid;border-radius:99px;font:600 12px/1 var(--sans);white-space:nowrap}
 .bd.new{padding-inline:0;border:0;color:var(--sig)}
 .bd.new::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sig)}
-.bd.deal,.bd.back{color:var(--sig);border-color:var(--sig)}
+.bd.back{color:var(--sig);border-color:var(--sig)}
 /* Mærkerne står samlet, og prisen aldrig imellem dem: samme højde som genren */
 .gn .bd,.tile .tp .bd{min-height:22px;padding:1px 9px 0;font-weight:500;font-size:12.5px}
-.bd.deal{background:var(--signal);border-color:var(--signal);color:#000} /* udfyldt: ellers ligner det en genre */
+/* God pris hører til prisen og står lige ved den, som tekst: en ramme ville ligne en genre */
+.dl{color:var(--sig);font:600 12.5px/1.3 var(--sans);letter-spacing:0;white-space:nowrap}
+.p .dl{display:block;margin-top:3px}
+.cpr .dl{margin-left:12px;font-size:14.5px}
 .bd.out{position:relative;background:none;color:var(--fg);border-color:var(--fg);gap:4px}
 .bd.out::after{content:"";position:absolute;inset:-12px -4px} /* større trykflade end mærket selv */
 .bd.out .us{color:var(--fg3)}
@@ -330,7 +329,6 @@ ol.ev{list-style:none;margin:0;padding:0}
 .km button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px 0 12px;border:0;border-radius:0;background:transparent;color:var(--text);font:500 14px/1 var(--sans);text-align:start}
 .km button[hidden],.km .mob{display:none}
 @media(max-width:1079px){.km.fromrow .mob:not([hidden]){display:flex}}
-.km.fromtile .mob:not([hidden]){display:flex}
 .km button svg{flex:none}
 @media(hover:hover){.km button:hover{background:var(--inv);color:var(--on-inv);outline:none}}
 .km button:focus{background:var(--inv);color:var(--on-inv);outline:none}
@@ -373,7 +371,7 @@ body.cpo{overflow:hidden}
 .cpb[disabled]{opacity:.3;cursor:default}
 .cpb[hidden]{display:none}
 .cpb:focus-visible{outline-offset:-4px}
-.cpn{margin-left:auto;align-self:center;padding:0 16px;font:500 14px/1 var(--sans);color:var(--text-3);font-variant-numeric:tabular-nums}
+#cpp{margin-left:auto}
 .cpg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .cpage .cpi{position:sticky;top:53px;height:calc(100svh - 53px);aspect-ratio:auto;border:0;border-right:1px solid var(--rule)}
 .cpage .cpi .pst{padding:28px}
@@ -413,7 +411,6 @@ body.cpo{overflow:hidden}
 @media(hover:hover){.cpl .play:hover{background:var(--inv);color:var(--on-inv)}}
 .cps{padding:clamp(28px,4vw,48px) clamp(16px,4vw,56px) calc(56px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);position:relative;background:var(--bg)}
 .cps h3.sh{margin:0;font:600 14px/1.2 var(--sans)}
-.cps .mo{display:none}
 @media(max-width:899px){
  .cpg{display:block}
  .cpage .cpi{position:relative;top:0;height:min(40svh,78vw);border-right:0;border-bottom:1px solid var(--rule)}
@@ -543,13 +540,10 @@ h3 button[data-open]:not(.bd){all:unset;cursor:pointer;overflow-wrap:anywhere}
 .tile h3 button[data-open],.a h3 button[data-open]:not(.bd){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .tile .fav{position:absolute;right:0;top:0;z-index:1;border:0;background:var(--bg)}
-.tile .mo{position:absolute;right:0;bottom:0;border:0;background:none}
-@media(hover:hover){.tile .mo:hover{background:var(--inv);color:var(--on-inv)}}
-.tile .mo[aria-expanded=true]{background:var(--inv);color:var(--on-inv)}
 .tile .tv .bd{margin-right:8px;vertical-align:1px}
 .tile .tv{margin:0 12px;font-size:13.5px;color:var(--text-2);overflow-wrap:anywhere}
 /* Er der ikke plads på én linje, går mærkerne ovenover, så prisen står i samme højde på alle kort */
-.tile .tp{margin:auto 48px 0 12px;min-height:22px;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:6px 8px;font:700 14.5px/1.3 var(--sans)}
+.tile .tp{margin:auto 12px 0;min-height:22px;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:6px 8px;font:700 14.5px/1.3 var(--sans)}
 .tile .tp.unk{color:var(--text-3);font-weight:500}
 .tile.out h3{text-decoration:line-through;color:var(--text-3)}
 .tile.out .tp:not(.unk)>span:first-child{text-decoration:line-through;color:var(--text-3)}
@@ -599,7 +593,6 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  .lead .vn{margin-top:0}
  .lead .cp{margin-block:2px 14px}
  .lead .ds{margin-block:-6px 8px}
- .lead .ds>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
  .lead .x .fav{top:0;right:0}
  .lead .x{grid-area:7/1/8/-1;margin:0;border-top:1px solid #000}
  /* Knapperne har kortets farve med streger imellem: en sort knap ligner et hul i kortet mod den sorte side */
@@ -615,7 +608,6 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
 .nx{display:flex;justify-content:flex-end}
 /* Datoer i et samlet kort: hver dato kan vælges */
 .ds{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin:2px 0 -4px -2px;font:500 12.5px/1 var(--sans);color:var(--fg3)}
-.ds>span{margin-inline-end:4px}
 .dch{position:relative;isolation:isolate;min-height:44px;min-width:44px;padding:0 10px;border:0;background:transparent;color:var(--fg2);font:600 12.5px/1 var(--sans);white-space:nowrap}
 .dch::before{content:"";position:absolute;z-index:-1;inset:9px 0;border:1px solid var(--ln)}
 @media(hover:hover){.dch:hover::before{border-color:var(--fg)}}
@@ -627,12 +619,11 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
 .allp{margin-top:56px}
 .allb{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 18px;width:100%;min-height:64px;padding:20px 0;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:none;text-align:start;font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.04em;line-height:1}
 .allb u{text-decoration-thickness:2px;text-underline-offset:5px}
-.allb small{letter-spacing:0;font:500 14px/1 var(--sans);color:var(--text-3)}
 @media(hover:hover){.allb:hover{background:var(--inv);color:var(--on-inv);box-shadow:-8px 0 var(--inv),8px 0 var(--inv)}}
 @media(hover:hover){.allb:hover small{color:var(--on-inv)}}
 .allb:focus-visible{outline-offset:-3px}
-/* I sektionen God pris siger mærket ikke noget nyt */
-.sec[aria-labelledby=h-deals] .bd.deal,.sec[aria-labelledby=h-back] .bd.back,#list.sold .bd.out .us{display:none}
+/* I sektionen God pris siger teksten ikke noget nyt */
+.sec[aria-labelledby=h-deals] .dl,.sec[aria-labelledby=h-back] .bd.back,#list.sold .bd.out .us{display:none}
 /* Her er pointen, at der stadig er en vej: navnene streges ikke ud */
 #list.sold .out :is(.an,h3){text-decoration:none;color:var(--text)}
 /* Footer */
@@ -658,7 +649,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  .m{grid-area:m;display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px}
  .v{font-size:13.5px}
  .p{text-align:start;font-size:12.5px}
- .p small{display:none}
+ .p .dl{display:inline;margin:0 0 0 8px}
  .dt{padding-top:3px}
  .x{margin-block:-10px}
  /* Lyt og Billetter ligger i ⋯-menuen på smalle skærme */
@@ -695,7 +686,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  .tile .tdate{padding-inline:10px}
  .tile h3{font-size:15.5px;margin-inline:10px}
  .tile .tv{margin-inline:10px}
- .tile .tp{margin-left:10px;margin-right:44px}
+ .tile .tp{margin-inline:10px}
  .tile .tp .gt{display:none}
  .tile .tp{gap:6px}.tile .tp .bd{padding-inline:7px;font-size:12px}
  /* Ulige antal: dagens sidste kort fylder rækken ud */
@@ -751,9 +742,9 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
    <div class="ph1"><h2 id="moreh">Filtre</h2><button class="btn" id="px" type="button" aria-label="Luk filtre">✕</button></div>
    <div class="pb">
     <div class="pc">
-     <div class="fs" role="group" aria-labelledby="fh-g"><h3 id="fh-g">Genre <small>vælg gerne flere</small></h3><div class="pls" id="fg"></div></div>
+     <div class="fs" role="group" aria-labelledby="fh-g"><h3 id="fh-g">Genre</h3><div class="pls" id="fg"></div></div>
      <div class="fs" role="group" aria-labelledby="fh-p"><h3 id="fh-p">Pris</h3><div class="pls" id="fp"></div></div>
-     <div class="fs" role="group" aria-labelledby="fh-v"><h3 id="fh-v">Spillested <small>vælg gerne flere</small></h3><div class="pls" id="fv"></div><button class="see" id="fvm" type="button" aria-expanded="false" aria-controls="fv"></button></div>
+     <div class="fs" role="group" aria-labelledby="fh-v"><h3 id="fh-v">Spillested</h3><div class="pls" id="fv"></div><button class="see" id="fvm" type="button" aria-expanded="false" aria-controls="fv"></button></div>
     </div>
     <div class="pc">
      <div class="fs" role="group" aria-labelledby="fh-m"><h3 id="fh-m">Hvornår</h3>
@@ -778,7 +769,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  </div>
 </header>
 <main><div class="wrap" id="list"></div></main>
-<footer class="foot"><div class="wrap"><button class="gem" id="gem" type="button" aria-haspopup="dialog" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Gem som app</span></button><span id="snap"></span><span>Fans og billeder: Deezer</span><span id="stat" hidden>Anonym statistik uden cookies</span><span id="copy"></span></div></footer>
+<footer class="foot"><div class="wrap"><button class="gem" id="gem" type="button" aria-haspopup="dialog" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Gem som app</span></button><span id="snap"></span><span>Fans og billeder: Deezer</span><span id="stat" hidden>Anonym statistik uden cookies</span></div></footer>
 <aside class="lp off" id="lp" role="dialog" aria-modal="false" aria-labelledby="lpt" hidden>
  <div class="lph" id="lph"><span class="grab" aria-hidden="true"></span><div class="lpi"><h2 id="lpt"></h2><p id="lpm"></p></div><button class="btn lpx" id="lpx" type="button" aria-label="Luk afspiller">✕</button></div>
  <div class="lpb" id="lpb"></div>
@@ -796,7 +787,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  <button type="button" role="menuitem" tabindex="-1" data-act="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>Kopiér link</button>
 </div>
 <div class="cpage" id="cp" role="dialog" aria-modal="true" aria-labelledby="cpt" tabindex="-1" hidden>
- <div class="cpbar"><button class="cpb" id="cpx" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 5.5 4.5 12l6.5 6.5"/></svg><span id="cpxl">Tilbage</span></button><span class="cpn" id="cpn"></span><button class="cpb" id="cpp" type="button" aria-label="Forrige koncert">‹</button><button class="cpb" id="cpq" type="button" aria-label="Næste koncert">›</button></div>
+ <div class="cpbar"><button class="cpb" id="cpx" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 5.5 4.5 12l6.5 6.5"/></svg><span id="cpxl">Tilbage</span></button><button class="cpb" id="cpp" type="button" aria-label="Forrige koncert">‹</button><button class="cpb" id="cpq" type="button" aria-label="Næste koncert">›</button></div>
  <div id="cpc"></div>
 </div>
 <dialog class="gb" id="gb" aria-labelledby="gbt">
@@ -5306,7 +5297,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="30. december 2026 kl. 20:25";
+const SNAP="30. december 2026 kl. 20:52";
 const START="2026-12-30",END="2027-12-30";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5390,7 +5381,7 @@ const mname=k=>{const[y,m]=k.split('-').map(Number);return cap(MO[m-1])+' '+y};
   $('gbx').addEventListener('click',()=>gb.close());
   gb.addEventListener('click',ev=>{if(ev.target!==gb)return;const r=gb.getBoundingClientRect();if(ev.clientY<r.top||ev.clientY>r.bottom||ev.clientX<r.left||ev.clientX>r.right)gb.close()});
  }}
-$('stat').hidden=!GC;$('snap').textContent='Opdateret '+SNAP;$('copy').textContent='HØR/LIVE © '+TODAY.slice(0,4);
+$('stat').hidden=!GC;$('snap').textContent='Opdateret '+SNAP;
 
 // Fanen (view) bestemmer, hvad man ser; de øvrige felter er filtre, der snævrer ind i alle faner.
 const st={view:'home',time:'',deals:false,onlySold:false,favs:false,ann:false,q:'',genres:[],venues:[],month:'',day:'',maxPrice:'',hideSold:false,noKids:false,noChurch:false,noOther:false};
@@ -5462,13 +5453,13 @@ tabs.addEventListener('keydown',ev=>{
 // Filterpanel
 const mb=$('mb'),panel=$('more'),ps=$('ps');
 const PRICES=[['','Alle priser'],['0','Gratis'],['150','Op til 150 kr.'],['250','Op til 250 kr.'],['400','Op til 400 kr.']];
-const pill=(k,v,l,o={})=>`<button class="pl" type="button" data-f="${k}" data-v="${esc(v)}" aria-pressed="false">${o.gc?`<i class="sw" style="--gc:${gcol(v)}" aria-hidden="true"></i>`:''}<span>${esc(l)}</span>${o.n?'<small></small>':''}</button>`;
-$('fg').innerHTML=genres.map(g=>pill('genres',g,cap(g),{gc:1,n:1})).join('');
+const pill=(k,v,l,o={})=>`<button class="pl" type="button" data-f="${k}" data-v="${esc(v)}" aria-pressed="false">${o.gc?`<i class="sw" style="--gc:${gcol(v)}" aria-hidden="true"></i>`:''}<span>${esc(l)}</span></button>`;
+$('fg').innerHTML=genres.map(g=>pill('genres',g,cap(g),{gc:1})).join('');
 // Spillesteder efter antal. De største vises; resten foldes ud. Valgte steder er altid synlige
 const vc={};for(const e of D)vc[vb(e)]=(vc[vb(e)]||0)+1;
 const VTOP=12;let vAll=false;
 venues.sort((a,b)=>vc[b]-vc[a]||a.localeCompare(b,'da'));
-$('fv').innerHTML=venues.map(v=>pill('venues',v,v,{n:1})).join('');
+$('fv').innerHTML=venues.map(v=>pill('venues',v,v)).join('');
 const syncVenues=()=>{[...$('fv').children].forEach((b,i)=>{b.hidden=!vAll&&i>=VTOP&&!st.venues.includes(b.dataset.v)});
  $('fvm').hidden=venues.length<=VTOP;$('fvm').setAttribute('aria-expanded',vAll);$('fvm').textContent=vAll?'Vis færre':`Vis alle ${venues.length} spillesteder`};
 $('fvm').addEventListener('click',()=>{vAll=!vAll;syncVenues()});
@@ -5570,7 +5561,7 @@ function syncFilters(total){
  for(const b of panel.querySelectorAll('.pl')){
   const k=b.dataset.f,v=b.dataset.v,on=Array.isArray(st[k])?st[k].includes(v):k==='month'?!st.day&&st.month===v:k==='deals'||k==='onlySold'?st[k]:st[k]===v;
   b.setAttribute('aria-pressed',on);
-  if(cnt[k]){const n=cnt[k][v]||0;b.querySelector('small').textContent=n;b.disabled=!n&&!on}
+  if(cnt[k]){const n=cnt[k][v]||0;b.disabled=!n&&!on}
  }
  syncVenues();
  for(const i of $('fh').querySelectorAll('input'))i.checked=st[i.dataset.hide];
@@ -5605,8 +5596,8 @@ function cal(){
   const k=m+'-'+String(i).padStart(2,'0'),c=k>=TODAY&&k<=END?cnt[k]||0:0;tot+=c;
   h+=`<button class="d${k===TODAY?' now':''}${st.month===m&&c?' in':''}" type="button" data-d="${k}"${i===1&&lead?` style="grid-column-start:${lead+1}"`:''} ${c||st.day===k?'':'disabled'} aria-pressed="${st.day===k}" aria-label="${esc(longd(k))}, ${c} ${c===1?'koncert':'koncerter'}"><b>${i}</b><em>${c||''}</em></button>`}
  $('days').innerHTML=h;
- $('fm').innerHTML=pill('month','','Alle datoer')+pill('month',m,'Hele '+nm,{n:1});
- const b=$('fm').lastChild;b.querySelector('small').textContent=tot;b.disabled=!tot&&st.month!==m;
+ $('fm').innerHTML=pill('month','','Alle datoer')+pill('month',m,'Hele '+nm);
+ const b=$('fm').lastChild;b.disabled=!tot&&st.month!==m;
 }
 const turn=d=>{const i=calM+d;if(i<0||i>=MONTHS.length)return;calM=i;cal();syncMonth();const b=$(d<0?'pw':'nw');if(b.disabled)$(d<0?'nw':'pw').focus()};
 const syncMonth=()=>{for(const b of $('fm').children)b.setAttribute('aria-pressed',!st.day&&st.month===b.dataset.v)};
@@ -5630,7 +5621,7 @@ function dates(g,sel){
  const one=xs.every(x=>x.date===xs[0].date),cnt={};for(const x of xs)cnt[x.date]=(cnt[x.date]||0)+1;
  const lab=x=>one?(x.time||'?'):dshort(x.date)+(cnt[x.date]>1&&x.time?' '+x.time:'');
  const head=one?xs.length+' forestillinger':xs.length+' datoer';
- return `<div class="ds" role="group" aria-label="${head}"><span aria-hidden="true">${head}:</span>`+xs.map(x=>`<button class="dch${x.sold_out?' so':''}" type="button" data-pick="${esc(x.id)}" aria-pressed="${x.id===sel.id}" aria-label="${esc(cap(longd(x.date)))}${x.time?' kl. '+esc(x.time):''}${x.sold_out?', udsolgt':''}">${esc(lab(x))}</button>`).join('')+'</div>';
+ return `<div class="ds" role="group" aria-label="${head}">`+xs.map(x=>`<button class="dch${x.sold_out?' so':''}" type="button" data-pick="${esc(x.id)}" aria-pressed="${x.id===sel.id}" aria-label="${esc(cap(longd(x.date)))}${x.time?' kl. '+esc(x.time):''}${x.sold_out?', udsolgt':''}">${esc(lab(x))}</button>`).join('')+'</div>';
 }
 const canPlay=e=>!!(spotifyEmbedUrl(e.spotify_id)||deezerEmbedUrl(e.deezer_id));
 function acts(e){
@@ -5646,9 +5637,8 @@ function acts(e){
 const outBtn=e=>e.sold_out?`<button class="bd out" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog" aria-label="Udsolgt. Gensalg til ${esc(e.artist)}">${e.price_min!=null?'<span class="us">Udsolgt</span>':''}<span class="fbt">Gensalg</span></button>`:'';
 // Var udsolgt og har fået billetter igen inden for den sidste uge (mark_back i run.py)
 const backB=e=>e.back?'<span class="bd back">Billetter igen</span>':'';
-const dealB=e=>e.deal?'<span class="bd deal">God pris</span>':'';
-// I listen står God pris ved genren (row), på koncertsiden sammen med resten
-const badges=(e,list)=>(NEW.has(e.id)?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':'')+(list?'':dealB(e))+backB(e)+outBtn(e);
+const dealB=e=>e.deal?'<span class="dl">God pris</span>':'';
+const badges=e=>(NEW.has(e.id)?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':'')+backB(e)+outBtn(e);
 const gattr=(g,e)=>`data-id="${esc(e.id)}" data-ids="${esc(g.events.map(x=>x.id).join(' '))}"`;
 // Registerrække: TID · KUNSTNER · SPILLESTED · GENRE · PRIS + handlinger. På smalle skærme to linjer.
 // grouped: under en dagsoverskrift viser venstre kolonne klokkeslæt i stedet for dato.
@@ -5663,13 +5653,12 @@ function row(e,grouped,g){
  g=g||{events:[e]};
  const tm=!!grouped&&e.date===(grouped===true?g.events[0].date:grouped);
  const d=pd(e.date),f=free(e),pr=e.price_min==null?'unk':'';
- const det=pnote(e);
  const dt=tm?`<div class="dt tm">${e.time?`<b>${esc(e.time)}</b>`:'<b class="na" title="Tidspunkt ukendt">–</b><span class="sr">Tidspunkt ukendt</span>'}</div>`
   :`<div class="dt" title="${esc(longd(e.date))}"><b>${d.getDate()} ${MO[d.getMonth()].slice(0,3)}</b>${WD[d.getDay()].slice(0,3)}${e.time?' '+esc(e.time):''}</div>`;
  const ds=dates(g,e);
  return `<li class="r${e.sold_out?' out':''}${past(e)?' past':''}" ${gattr(g,e)} data-gr="${grouped===true?g.events[0].date:grouped||''}">${dt}`+
-  `<div class="a"><h3><button class="an" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${esc(e.artist)}</button>${badges(e,1)}</h3></div>`+
-  `<div class="m"><div class="v">${esc(e.venue)}</div>${gtag(e.genre)||e.deal?`<div class="gn">${gtag(e.genre)}${dealB(e)}</div>`:''}<div class="p ${pr}"><span class="pv">${esc(ptxt(e))}</span>${det}</div></div>`+
+  `<div class="a"><h3><button class="an" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${esc(e.artist)}</button>${badges(e)}</h3></div>`+
+  `<div class="m"><div class="v">${esc(e.venue)}</div>${gtag(e.genre)?`<div class="gn">${gtag(e.genre)}</div>`:''}<div class="p ${pr}"><span class="pv">${esc(ptxt(e))}</span>${dealB(e)}</div></div>`+
   acts(e)+(ds?`<div class="dsw">${ds}</div>`:'')+`</li>`;
 }
 // Billeder, der ikke kan hentes, skjules, så plakaten bagved kommer frem. Hentede toner ind (.ok)
@@ -5714,8 +5703,8 @@ function tile(g,e,day){
  return `<li class="tile${e.sold_out?' out':''}${past(e)?' past':''}" ${gattr(g,e)}>${hero(e)}${day===e.date?(e.time?`<span class="tdate">${esc(e.time)}</span>`:''):`<span class="tdate">${d.getDate()}. ${MO[d.getMonth()].slice(0,3)} <small>${WD[d.getDay()].slice(0,3)}${e.time?' '+esc(e.time):''}</small></span>`}`+
   `<button class="btn fav" type="button" data-fav="${esc(e.id)}" aria-pressed="${favs.has(e.id)}" aria-label="Favorit: ${n}">${HEART}</button>`+
   `<h3><button type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${n}</button></h3><p class="tv">${g.events.some(x=>NEW.has(x.id))?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':''}${esc(vb(e))}${more?` · <span class="nw">+${more} ${more===1?'dato':'datoer'}</span>`:''}</p>`+
-  `<p class="tp ${e.price_min==null?'unk':''}"><span>${esc(ptxt(e))}</span>${gtag(e.genre)}${st.deals?'':dealB(e)}${backB(e)}${outBtn(e)}</p>`+
-  `<button class="btn mo" type="button" data-more="${esc(e.id)}" aria-haspopup="menu" aria-expanded="false" aria-controls="km" aria-label="Flere valg for ${n}">${MORE}</button></li>`;
+  `<p class="tp ${e.price_min==null?'unk':''}"><span>${esc(ptxt(e))}</span>${st.deals?'':dealB(e)}${gtag(e.genre)}${backB(e)}${outBtn(e)}</p>`+
+  `</li>`;
 }
 // Forsidens hovednavn: billede og navnet som plakat
 function card(g,e){
@@ -5728,7 +5717,7 @@ function card(g,e){
 // Bedste dato i en gruppe: højeste score, tidligste ved lighed (udsolgte havner bagest)
 const best=g=>g.events.reduce((a,b)=>score(b,null)>score(a,null)?b:a);
 const isHome=()=>shown()==='home'&&!shared;
-const allLink=n=>`<div class="allp"><button class="allb" type="button" data-see="all"><u>Hele programmet</u><small>${n} koncerter efter dato</small></button></div>`;
+const allLink=()=>`<div class="allp"><button class="allb" type="button" data-see="all"><u>Hele programmet</u></button></div>`;
 // Genvejen til de udsolgte. Tallet er det, listen viser bagefter: på forsiden hele programmet, ellers den fane, man står i
 const soldTxt=n=>`${n} ${n===1?'udsolgt':'udsolgte'} · Gensalg`;
 function drawHome(P,S,sold){
@@ -5759,7 +5748,7 @@ function drawHome(P,S,sold){
  if(back.length)h+=sec('back','Billetter igen','Var udsolgt, men er kommet til salg igen',asTiles()?tiles(back.map(e=>({events:[e]})),best):`<ol class="ev">${back.map(e=>row(e)).join('')}</ol>`,0);
  if(S.deals.items.length)h+=sec('deals','God pris','Kendte navne til lav pris',rows(byWhen(asTiles()?S.deals.items.slice(0,4):S.deals.items)),S.deals.total,'koncerter til god pris');
  if(!h&&!P.length){$('list').innerHTML=emptyHtml();return}
- h+=allLink(S.all.total);
+ h+=allLink();
  if(sold)h+=`<button class="udsgl uh" type="button" data-see="sold">${soldTxt(sold)}</button>`;
  $('list').innerHTML=h;
  // Skiftet mellem liste og billeder står ved den første liste, det gælder for
@@ -5767,10 +5756,9 @@ function drawHome(P,S,sold){
 }
 // Kolonneoverskrift og dagsoverskrift med stort dagstal
 const colh=t=>`<div class="colh" aria-hidden="true"><span>${t}</span><span>Kunstner</span><span>Spillested</span><span>Genre</span><span>Pris</span></div>`;
-const dc=n=>`<span class="dc">${n} ${n===1?'koncert':'koncerter'}</span>`;
-function dayHead(k,n){
+function dayHead(k){
  const d=pd(k),diff=Math.round((d-pd(TODAY))/864e5),rel=diff===0?'I dag':diff===1?'I morgen':'';
- return `<h2 class="dh"><span class="sr">${rel?rel+', ':''}${esc(longd(k))}</span><span class="dnum" aria-hidden="true">${d.getDate()}</span><span class="dmeta" aria-hidden="true"><b>${cap(WD[d.getDay()])}${rel?`<span class="drel">${rel}</span>`:''}</b><span>${MO[d.getMonth()]}</span></span>${dc(n)}</h2>`;
+ return `<h2 class="dh"><span class="sr">${rel?rel+', ':''}${esc(longd(k))}</span><span class="dnum" aria-hidden="true">${d.getDate()}</span><span class="dmeta" aria-hidden="true"><b>${cap(WD[d.getDay()])}${rel?`<span class="drel">${rel}</span>`:''}</b><span>${MO[d.getMonth()]}</span></span></h2>`;
 }
 // Tomme lister siger, hvad der står i vejen, og tilbyder den vej ud, der hjælper
 function emptyHtml(){
@@ -5802,22 +5790,22 @@ function drawList(){
  const T=asTiles(),k=g=>{const e=firstOpen(g);return e.date+(e.time||'99')};
  // Rækker eller billeder under samme overskrift; day: datoen, som overskriften allerede viser
  const body=(xs,day)=>T?tiles(xs,firstOpen,day):`<ol class="ev">${xs.map(g=>row(firstOpen(g),day||false,g)).join('')}</ol>`;
- const text=(s,n)=>`<h2 class="dh"><span class="dtx">${s}</span>${n?dc(n):''}</h2>`;
+ const text=s=>`<h2 class="dh"><span class="dtx">${s}</span></h2>`;
  const day=(head,b)=>`<section class="day">${head}${b}</section>`;
  let h=(st.onlySold?'<p class="sn">Alle datoer er udsolgt. Tryk på en koncert for gensalg og venteliste.</p>':'')+(T?'':colh(sort==='p'||st.ann?'Dato':'Tid'));
  if(sort==='p')h+=day(text('Billigste først'),body(gs));
  else if(st.ann){
   // Nyt deles efter, hvornår koncerten dukkede op
   const by=Map.groupBy?Map.groupBy(gs,seenOn):gs.reduce((m,g)=>m.set(seenOn(g),[...(m.get(seenOn(g))||[]),g]),new Map());
-  for(const [d,xs] of by)h+=day(text('Annonceret '+(d===TODAY?'i dag':d===iso(add(pd(TODAY),-1))?'i går':esc(longd(d))),xs.length),body(xs));
+  for(const [d,xs] of by)h+=day(text('Annonceret '+(d===TODAY?'i dag':d===iso(add(pd(TODAY),-1))?'i går':esc(longd(d)))),body(xs));
  }else{
   // Et samlet kort står under dagen for sin første ledige dato
   gs.sort((a,b)=>k(a).localeCompare(k(b)));
   const by=new Map();for(const g of gs){const d=firstOpen(g).date;if(!by.has(d))by.set(d,[]);by.get(d).push(g)}
-  for(const [d,xs] of [...by].sort((a,b)=>a[0].localeCompare(b[0])))h+=day(dayHead(d,xs.length),body(xs,d));
+  for(const [d,xs] of [...by].sort((a,b)=>a[0].localeCompare(b[0])))h+=day(dayHead(d),body(xs,d));
  }
  // En kort fane (I dag, Weekend, Nyt) ender ikke blindt: vejen videre står under listen
- if(['tonight','weekend','ann'].includes(shown())&&P.length>r.length)h+=allLink(S.all.total);
+ if(['tonight','weekend','ann'].includes(shown())&&P.length>r.length)h+=allLink();
  $('list').innerHTML=h;
 }
 // Billedvæg: pick vælger den dato, kortet viser
@@ -5983,7 +5971,7 @@ function openKm(b,last){
  const e=BYID.get(b.dataset.more);if(!e)return;
  kmBtn=b;km.dataset.id=e.id;$('kml').textContent='Valg for '+e.artist;
  // Fra en række på smal skærm: Lyt og Billetter ligger her i stedet for i rækken
- km.classList.toggle('fromrow',!!b.closest('.r'));km.classList.toggle('fromtile',!!b.closest('.tile'));const kt=km.querySelector('[data-act=tix]');kt.hidden=!e.sold_out&&!/^https?:\/\//i.test(e.url||'');kt.lastChild.textContent=e.sold_out?'Gensalg':'Billetter';
+ km.classList.toggle('fromrow',!!b.closest('.r'));const kt=km.querySelector('[data-act=tix]');kt.hidden=!e.sold_out&&!/^https?:\/\//i.test(e.url||'');kt.lastChild.textContent=e.sold_out?'Gensalg':'Billetter';
  km.querySelector('[data-act=lyt]').hidden=!canPlay(e);km.querySelector('[data-act=spot]').hidden=canPlay(e);
  km.hidden=false;placeKm();km.offsetHeight;km.classList.add('open');
  b.setAttribute('aria-expanded','true');
@@ -6098,7 +6086,7 @@ function cpSync(){
 }
 function cpNav(){
  const i=cpSeq.findIndex(x=>x.split(' ').includes(cpId)),on=i>=0&&cpSeq.length>1;
- $('cpn').textContent=on?`${i+1} / ${cpSeq.length}`:'';$('cpp').hidden=$('cpq').hidden=!on;$('cpp').disabled=i<=0;$('cpq').disabled=i>=cpSeq.length-1;
+ $('cpp').hidden=$('cpq').hidden=!on;$('cpp').disabled=i<=0;$('cpq').disabled=i>=cpSeq.length-1;
 }
 WIDE.addEventListener('change',()=>{if(cpOpen()&&cpSide&&!WIDE.matches){cpMode(false);cpSync()}});
 // Lyt: på brede skærme i sidepanelet, ellers i det lille panel nederst
@@ -6126,7 +6114,7 @@ function drawCp(e,play){
   `<p class="cpw">${esc(cap(longd(e.date)))}${e.time?' kl. '+esc(e.time):''}<small>${past(e)?'Er gået i gang':inDays(e.date)}</small></p>`+
   `<h2 id="cpt" tabindex="-1"${L>60?' class="xl"':L>26?' class="l"':''}>${n.replace(/ ([–-]) /g,'\u00a0$1 ')}</h2><p class="cpv">${esc(place)}</p>`+
   `<p class="cpt">${gtag(e.genre)}${badges(e)}</p>${dates(g,e)}`+
-  `<p class="cpr${unk?' unk':''}">${esc(cap(ptxt(e)))}${det}</p>`+
+  `<p class="cpr${unk?' unk':''}">${esc(cap(ptxt(e)))}${dealB(e)}${det}</p>`+
   (e.back?`<p class="cpback">Var udsolgt. Vi så billetter igen ${e.back===TODAY?'i dag':esc(longd(e.back))}, og de kan hurtigt være væk.</p>`:'')+
   (e.sold_out?`<section class="cpf" aria-labelledby="cpfh"><h3 id="cpfh">Sådan kan du stadig få billet</h3><div class="cpfl">${ticketLinks(e).map(l=>`<a class="btn" data-rs="${l.k}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}${ARR}</a>`).join('')}</div><p>Gensalg er mellem private. Vi ved ikke, om der er billetter lige nu.</p></section>`:'')+
   `<div class="cpa">${tix&&!e.sold_out?`<a class="btn tix" href="${esc(e.url)}" target="_blank" rel="noopener">${unk?'Se pris og billetter':'Billetter'}${ARR}</a>`:''}`+
