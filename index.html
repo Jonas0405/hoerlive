@@ -540,7 +540,7 @@ h3 button[data-open]:not(.bd){all:unset;cursor:pointer;overflow-wrap:anywhere}
 .tile h3 button[data-open],.a h3 button[data-open]:not(.bd){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .tile .fav{position:absolute;right:0;top:0;z-index:1;border:0;background:var(--bg)}
-.tile .tv .bd{margin-right:8px;vertical-align:1px}
+.bd.new{margin-left:6px;vertical-align:1px}
 .tile .tv{margin:0 12px;font-size:13.5px;color:var(--text-2);overflow-wrap:anywhere}
 /* Er der ikke plads på én linje, går mærkerne ovenover, så prisen står i samme højde på alle kort */
 .tile .tp{margin:auto 12px 0;min-height:22px;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:6px 8px;font:700 14.5px/1.3 var(--sans)}
@@ -44578,7 +44578,7 @@ let D=[
 ]
 }
 ];
-const SNAP="30. december 2026 kl. 20:52";
+const SNAP="30. december 2026 kl. 21:42";
 const START="2026-12-30",END="2027-12-30";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -44919,7 +44919,9 @@ const outBtn=e=>e.sold_out?`<button class="bd out" type="button" data-open="${es
 // Var udsolgt og har fået billetter igen inden for den sidste uge (mark_back i run.py)
 const backB=e=>e.back?'<span class="bd back">Billetter igen</span>':'';
 const dealB=e=>e.deal?'<span class="dl">God pris</span>':'';
-const badges=e=>(NEW.has(e.id)?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':'')+backB(e)+outBtn(e);
+// Ny står efter spillestedet, både på kort, i listen og på koncertsiden
+const newB=es=>es.some(x=>NEW.has(x.id))?' <span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':'';
+const badges=e=>backB(e)+outBtn(e);
 const gattr=(g,e)=>`data-id="${esc(e.id)}" data-ids="${esc(g.events.map(x=>x.id).join(' '))}"`;
 // Registerrække: TID · KUNSTNER · SPILLESTED · GENRE · PRIS + handlinger. På smalle skærme to linjer.
 // grouped: under en dagsoverskrift viser venstre kolonne klokkeslæt i stedet for dato.
@@ -44939,7 +44941,7 @@ function row(e,grouped,g){
  const ds=dates(g,e);
  return `<li class="r${e.sold_out?' out':''}${past(e)?' past':''}" ${gattr(g,e)} data-gr="${grouped===true?g.events[0].date:grouped||''}">${dt}`+
   `<div class="a"><h3><button class="an" type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${esc(e.artist)}</button>${badges(e)}</h3></div>`+
-  `<div class="m"><div class="v">${esc(e.venue)}</div>${gtag(e.genre)?`<div class="gn">${gtag(e.genre)}</div>`:''}<div class="p ${pr}"><span class="pv">${esc(ptxt(e))}</span>${dealB(e)}</div></div>`+
+  `<div class="m"><div class="v">${esc(e.venue)}${newB([e])}</div>${gtag(e.genre)?`<div class="gn">${gtag(e.genre)}</div>`:''}<div class="p ${pr}"><span class="pv">${esc(ptxt(e))}</span>${dealB(e)}</div></div>`+
   acts(e)+(ds?`<div class="dsw">${ds}</div>`:'')+`</li>`;
 }
 // Billeder, der ikke kan hentes, skjules, så plakaten bagved kommer frem. Hentede toner ind (.ok)
@@ -44983,7 +44985,7 @@ function tile(g,e,day){
  const d=pd(e.date),n=esc(e.artist),more=g.events.length-1;
  return `<li class="tile${e.sold_out?' out':''}${past(e)?' past':''}" ${gattr(g,e)}>${hero(e)}${day===e.date?(e.time?`<span class="tdate">${esc(e.time)}</span>`:''):`<span class="tdate">${d.getDate()}. ${MO[d.getMonth()].slice(0,3)} <small>${WD[d.getDay()].slice(0,3)}${e.time?' '+esc(e.time):''}</small></span>`}`+
   `<button class="btn fav" type="button" data-fav="${esc(e.id)}" aria-pressed="${favs.has(e.id)}" aria-label="Favorit: ${n}">${HEART}</button>`+
-  `<h3><button type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${n}</button></h3><p class="tv">${g.events.some(x=>NEW.has(x.id))?'<span class="bd new" title="Ny siden dit sidste besøg">Ny</span>':''}${esc(vb(e))}${more?` · <span class="nw">+${more} ${more===1?'dato':'datoer'}</span>`:''}</p>`+
+  `<h3><button type="button" data-open="${esc(e.id)}" aria-haspopup="dialog">${n}</button></h3><p class="tv">${esc(vb(e))}${more?` · <span class="nw">+${more} ${more===1?'dato':'datoer'}</span>`:''}${newB(g.events)}</p>`+
   `<p class="tp ${e.price_min==null?'unk':''}"><span>${esc(ptxt(e))}</span>${st.deals?'':dealB(e)}${gtag(e.genre)}${backB(e)}${outBtn(e)}</p>`+
   `</li>`;
 }
@@ -45393,7 +45395,7 @@ function drawCp(e,play){
  const sim=similar(D,e,TODAY,6);
  cpc.innerHTML=`<div class="cpg">${hero(bigImg(e),'cpi',cpSide?54:isPhone()?80:110)}<div class="cpd${hasImg(e)||e.artist.split(/\s+/).length>14?'':' np'}">`+
   `<p class="cpw">${esc(cap(longd(e.date)))}${e.time?' kl. '+esc(e.time):''}<small>${past(e)?'Er gået i gang':inDays(e.date)}</small></p>`+
-  `<h2 id="cpt" tabindex="-1"${L>60?' class="xl"':L>26?' class="l"':''}>${n.replace(/ ([–-]) /g,'\u00a0$1 ')}</h2><p class="cpv">${esc(place)}</p>`+
+  `<h2 id="cpt" tabindex="-1"${L>60?' class="xl"':L>26?' class="l"':''}>${n.replace(/ ([–-]) /g,'\u00a0$1 ')}</h2><p class="cpv">${esc(place)}${newB([e])}</p>`+
   `<p class="cpt">${gtag(e.genre)}${badges(e)}</p>${dates(g,e)}`+
   `<p class="cpr${unk?' unk':''}">${esc(cap(ptxt(e)))}${dealB(e)}${det}</p>`+
   (e.back?`<p class="cpback">Var udsolgt. Vi så billetter igen ${e.back===TODAY?'i dag':esc(longd(e.back))}, og de kan hurtigt være væk.</p>`:'')+
