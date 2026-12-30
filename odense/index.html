@@ -1211,6 +1211,8 @@ function pickSections(events, today, taste, newIdSet, now) {
   const MAX_PER_VENUE = 2;
   const MAX_PER_GENRE_WEEK = 3;
   const STARTED = 30;
+  const THIN_WEEK = 4;       // færre end så mange i ugen: fyld op med de næste
+  const NEXT = 8;            // så mange kort bliver det i alt
   // Efterspørgsel: en gruppe med både udsolgte og ledige datoer (fx en ekstrakoncert) er populær.
   const DEMAND = 2;
   const vis = events.filter((e) => e.date >= today && !tasteHides(e, taste));
@@ -1244,8 +1246,17 @@ function pickSections(events, today, taste, newIdSet, now) {
   const dl = vis.filter((e) => e.deal);
   const fr = newIdSet && newIdSet.size ? vis.filter((e) => newIdSet.has(e.id)) : [];
   const tonight = pick(tn, 3, 0, (e) => notStarted(e) && !e.sold_out);
+  const week = pick(wk, 9, MAX_PER_GENRE_WEEK), deals = pick(dl, 5), fresh = fr.length ? pick(fr, 5) : null;
+  // Tynd uge (de mindre byer): de næste koncerter i tidsorden, så forsiden altid har noget at kigge på.
+  // Ingen score og intet loft pr. spillested: overskriften lover de næste. Er der ingen til hovednavnet, hentes én mere.
+  let next = null;
+  if (week.items.length < THIN_WEEK) {
+    const later = vis.filter((e) => e.date > today && !e.sold_out && pickable(e))
+      .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+    next = groupRepeats(later).filter((g) => !used.has(g.key)).slice(0, NEXT + (tonight.items.length ? 0 : 1) - week.items.length);
+  }
   return {
-    tonight, week: pick(wk, 9, MAX_PER_GENRE_WEEK), deals: pick(dl, 5), fresh: fr.length ? pick(fr, 5) : null,
+    tonight, week, deals, fresh, next,
     all: { total: vis.length }, hidden: events.filter((e) => e.date >= today).length - vis.length,
   };
 }
@@ -1541,6 +1552,30 @@ let D=[
 "seen": "",
 "img": "https://odensesymfoni.dk/wp-content/uploads/2026/04/270107-Nytaarskoncert.jpg",
 "th": "https://odensesymfoni.dk/wp-content/uploads/2026/04/270107-Nytaarskoncert-768x962.jpg"
+},
+{
+"artist": "Roben & Knud",
+"venue": "Kulturmaskinen",
+"date": "2027-01-14",
+"time": "20:00",
+"price_min": 270,
+"price_max": 270,
+"price_text": "270 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/roben-knud-148625",
+"id": "db109092b2",
+"q": "Roben & Knud",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6a26b8096848d-large.png?w=1200&fm=jpg",
+"th": null
 },
 {
 "artist": "Lowly",
@@ -1910,6 +1945,33 @@ let D=[
 "th": null
 },
 {
+"artist": "Kaya Brüel - Synger Jomfru Ane Band",
+"venue": "Kulturmaskinen",
+"date": "2027-01-21",
+"time": "20:00",
+"price_min": 350,
+"price_max": 350,
+"price_text": "350 kr.",
+"genre": "rock",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kaya-bruel-synger-jomfru-ane-band-147389",
+"id": "873e10ebab",
+"q": "Kaya Brüel",
+"listeners": 110,
+"fans": 110,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": 128728,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_69f3289d50588-large.png?w=1200&fm=jpg",
+"th": null,
+"rel": [
+"Stig Rossen"
+]
+},
+{
 "artist": "Dinnerkoncert til fordel for GirlTalk",
 "venue": "ODEON",
 "date": "2027-01-21",
@@ -2130,6 +2192,30 @@ let D=[
 "th": null
 },
 {
+"artist": "Kom Til Bal - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-01-27",
+"time": "19:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-fynboerne-155863",
+"id": "e31d3ecc9f",
+"q": "Kom Til Bal",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b2118ad94f82-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "Emma Rawicz INKYRA (UK)",
 "venue": "Dexter",
 "date": "2027-01-27",
@@ -2223,6 +2309,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://postenlive.dk/wp-content/uploads/2026/06/Kim-Wilde-official.jpg",
+"th": null
+},
+{
+"artist": "Metal Mekka - Tungsind. Gurldörl + Manali",
+"venue": "Kulturmaskinen",
+"date": "2027-01-29",
+"time": "19:00",
+"price_min": 100,
+"price_max": 100,
+"price_text": "100 kr.",
+"genre": "metal",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/metal-mekka-tungsind-gurldorl-manali-155426",
+"id": "f02dd9cf33",
+"q": "Metal Mekka",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b1004af29dbf-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -2490,6 +2600,30 @@ let D=[
 "th": null
 },
 {
+"artist": "Tigeroak",
+"venue": "Kulturmaskinen",
+"date": "2027-02-04",
+"time": "20:00",
+"price_min": 190,
+"price_max": 190,
+"price_text": "190 kr.",
+"genre": "jazz",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/tigeroak-151060",
+"id": "cc960480e3",
+"q": "Tigeroak",
+"listeners": 129,
+"fans": 129,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": 75435692,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6a9005767ae1a-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "Marcus.wav",
 "venue": "Musikhuset Posten",
 "date": "2027-02-04",
@@ -2694,6 +2828,30 @@ let D=[
 "th": "https://postenlive.dk/wp-content/uploads/2026/08/Odense-Udoedelig-Tour_FBevent-768x402.jpg"
 },
 {
+"artist": "Syddansk Folkemusik Talentskole",
+"venue": "Kulturmaskinen",
+"date": "2027-02-10",
+"time": "20:00",
+"price_min": 40,
+"price_max": 40,
+"price_text": "40 kr.",
+"genre": "folk",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/syddansk-folkemusik-talentskole-155983",
+"id": "e5dcc6dc8e",
+"q": "Syddansk Folkemusik Talentskole",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b2152e00fcfd-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "BEETHOVEN IN MEMORIAM",
 "venue": "Odense Koncerthus",
 "date": "2027-02-11",
@@ -2794,6 +2952,30 @@ let D=[
 "th": null
 },
 {
+"artist": "Krebs/Haxholm/Wittnebel/Ravn",
+"venue": "Kulturmaskinen",
+"date": "2027-02-18",
+"time": "20:00",
+"price_min": 130,
+"price_max": 130,
+"price_text": "130 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/krebs-haxholm-wittnebel-ravn-155066",
+"id": "18e8b1d37d",
+"q": "Krebs/Haxholm/Wittnebel/Ravn",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b1bfaba6dbb7-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "Søren Andersen & The Guilty Pleasures",
 "venue": "Musikhuset Posten",
 "date": "2027-02-18",
@@ -2816,6 +2998,30 @@ let D=[
 "seen": "",
 "img": "https://postenlive.dk/wp-content/uploads/2026/12/S-Andersen-2027.jpg",
 "th": "https://postenlive.dk/wp-content/uploads/2026/12/S-Andersen-2027-768x432.jpg"
+},
+{
+"artist": "Kom til Bal med Vingården - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-02-19",
+"time": "19:00",
+"price_min": 100,
+"price_max": 100,
+"price_text": "100 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-med-vingarden-fynboerne-155871",
+"id": "6a1188859e",
+"q": "Kom til Bal med Vingården",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b21280e74632-large.png?w=1200&fm=jpg",
+"th": null
 },
 {
 "artist": "eee gee – eeelluminagee tour 2027",
@@ -2869,6 +3075,30 @@ let D=[
 "seen": "",
 "img": "https://postenlive.dk/wp-content/uploads/2026/12/Giant-Sand-2027.jpg",
 "th": "https://postenlive.dk/wp-content/uploads/2026/12/Giant-Sand-2027-768x432.jpg"
+},
+{
+"artist": "Kom Til Bal - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-02-24",
+"time": "19:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-fynboerne-155864",
+"id": "466ee88a58",
+"q": "Kom Til Bal",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b211abe88c5b-large.png?w=1200&fm=jpg",
+"th": null
 },
 {
 "artist": "BRIDGERTON AND BEYOND",
@@ -3066,6 +3296,30 @@ let D=[
 "th": null
 },
 {
+"artist": "Copenhagen Drummers - NEXT LEVEL TOUR",
+"venue": "Kulturmaskinen",
+"date": "2027-03-05",
+"time": "20:00",
+"price_min": 374,
+"price_max": 374,
+"price_text": "374 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/copenhagen-drummers-next-level-tour-144266",
+"id": "48e54748cf",
+"q": "Copenhagen Drummers",
+"listeners": 949,
+"fans": 949,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_69848ae081a57-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "Bye Bye Brenda",
 "venue": "Musikhuset Posten",
 "date": "2027-03-05",
@@ -3116,6 +3370,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://postenlive.dk/wp-content/uploads/2026/04/ude-af-kontrol-Mount-Rushmore.jpg",
+"th": null
+},
+{
+"artist": "Grøn Dreng",
+"venue": "Kulturmaskinen",
+"date": "2027-03-06",
+"time": "21:00",
+"price_min": 110,
+"price_max": 110,
+"price_text": "110 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/gron-dreng-155220",
+"id": "4d8df66425",
+"q": "Grøn Dreng",
+"listeners": 6,
+"fans": 6,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b23ab623e940-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -3198,6 +3476,54 @@ let D=[
 "th": null
 },
 {
+"artist": "Kalaha",
+"venue": "Kulturmaskinen",
+"date": "2027-03-11",
+"time": "20:00",
+"price_min": 95,
+"price_max": 95,
+"price_text": "95 kr.",
+"genre": "rock",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kalaha-151347",
+"id": "7006bb3696",
+"q": "Kalaha",
+"listeners": 75,
+"fans": 75,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": 6679591,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6a562916a0a91-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
+"artist": "iomfro",
+"venue": "Kulturmaskinen",
+"date": "2027-03-12",
+"time": "20:00",
+"price_min": 220,
+"price_max": 220,
+"price_text": "220 kr.",
+"genre": "pop",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/iomfro-155079",
+"id": "f4679615dc",
+"q": "iomfro",
+"listeners": 43,
+"fans": 43,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": 122889572,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b1172675534a-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "The Night of Famous Musicals",
 "venue": "ODEON",
 "date": "2027-03-14",
@@ -3219,6 +3545,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://odeonodense.dk/img/containers/assets/events/night-of-famous-musicals_marts_2027.jpeg/c57b400a3dd979cd9d5f0d1d761694d7/night-of-famous-musicals_marts_2027.jpeg",
+"th": null
+},
+{
+"artist": "Lyset Vender Tilbage - Claus Hempler",
+"venue": "Kulturmaskinen",
+"date": "2027-03-20",
+"time": "20:00",
+"price_min": 375,
+"price_max": 375,
+"price_text": "375 kr.",
+"genre": "rock",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/lyset-vender-tilbage-claus-hempler-155880",
+"id": "1b95fd2495",
+"q": "Lyset Vender Tilbage",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b2134064167f-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -3251,6 +3601,30 @@ let D=[
 "Marcus.wav",
 "Kalaset"
 ]
+},
+{
+"artist": "Kom Til Bal - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-03-31",
+"time": "19:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-fynboerne-155865",
+"id": "161379f942",
+"q": "Kom Til Bal",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b211ce097ebb-large.png?w=1200&fm=jpg",
+"th": null
 },
 {
 "artist": "Maskarade - Den Jyske Opera",
@@ -3298,6 +3672,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://odensesymfoni.dk/wp-content/uploads/2026/08/270331-Koncertbillede_2027_web_m_guides_1000x667px_11.jpg",
+"th": null
+},
+{
+"artist": "Kvæk I Frølageret",
+"venue": "Kulturmaskinen",
+"date": "2027-04-01",
+"time": "20:00",
+"price_min": 100,
+"price_max": 100,
+"price_text": "100 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kvaek-i-frolageret-155572",
+"id": "a99bbbd03c",
+"q": "Kvæk I Frølageret",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b16823bf3913-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -3476,6 +3874,54 @@ let D=[
 "th": null
 },
 {
+"artist": "Kom til Bal med Tæft, Trit og Retning - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-04-16",
+"time": "19:00",
+"price_min": 100,
+"price_max": 100,
+"price_text": "100 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-med-taeft-trit-og-retning-fynboerne-155872",
+"id": "4a67bccb83",
+"q": "Kom til Bal med Tæft, Trit og Retning",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b21297a0799e-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
+"artist": "The Blue Van",
+"venue": "Kulturmaskinen",
+"date": "2027-04-17",
+"time": "21:00",
+"price_min": 220,
+"price_max": 220,
+"price_text": "220 kr.",
+"genre": "rock",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/the-blue-van-155457",
+"id": "520d009532",
+"q": "The Blue Van",
+"listeners": 3469,
+"fans": 3469,
+"pic": "https://cdn-images.dzcdn.net/images/artist/e17dd5ddf854089e0ddec5d977632ba6/250x250-000000-80-0-0.jpg",
+"deal": false,
+"spotify_id": null,
+"deezer_id": 147812,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b11346996207-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "GIMME – A Tribute to ABBA",
 "venue": "ODEON",
 "date": "2027-04-18",
@@ -3545,6 +3991,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://odensesymfoni.dk/wp-content/uploads/2026/09/270420-Koncertbillede_2027_web_m_guides_1000x667px_15.jpg",
+"th": null
+},
+{
+"artist": "Kom Til Bal - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-04-21",
+"time": "19:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-fynboerne-155866",
+"id": "df5289410b",
+"q": "Kom Til Bal",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b211a925158b-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -3716,6 +4186,30 @@ let D=[
 "th": null
 },
 {
+"artist": "Savage Rose 60 års Jubilæumskoncert",
+"venue": "Kulturmaskinen",
+"date": "2027-05-06",
+"time": "20:00",
+"price_min": 295,
+"price_max": 295,
+"price_text": "295 kr.",
+"genre": "rock",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/savage-rose-60-ars-jubilaeumskoncert-152273",
+"id": "b513c1a0bc",
+"q": "Savage Rose 60 års Jubilæumskoncert",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b057630eacf2-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "BAMSEKONCERT - FORÅR",
 "venue": "Odense Koncerthus",
 "date": "2027-05-08",
@@ -3812,6 +4306,30 @@ let D=[
 "th": null
 },
 {
+"artist": "Kom til Bal med Zeller & Vinther - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-05-21",
+"time": "19:00",
+"price_min": 100,
+"price_max": 100,
+"price_text": "100 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-med-zeller-vinther-fynboerne-155873",
+"id": "ff22b85776",
+"q": "Kom til Bal med Zeller & Vinther",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b212aa31e0fe-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "ROPARTZ, BEETHOVEN & VERKLÄRTE NACHT - Pro Musica",
 "venue": "Odense Koncerthus",
 "date": "2027-05-25",
@@ -3833,6 +4351,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://odensesymfoni.dk/wp-content/uploads/2026/09/270525-Koncertbillede_2027_web_m_guides_1000x667px_21.jpg",
+"th": null
+},
+{
+"artist": "Kom Til Bal - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-05-26",
+"time": "19:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-fynboerne-155867",
+"id": "87eaa3c0fc",
+"q": "Kom Til Bal",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b211e435db57-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -4196,6 +4738,54 @@ let D=[
 "th": null
 },
 {
+"artist": "Kom til Grønlandsk Bal med Chr. Søgaard Trio og Ulf Fleischer - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-09-10",
+"time": "19:00",
+"price_min": 100,
+"price_max": 100,
+"price_text": "100 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-gronlandsk-bal-med-chr-sogaard-trio-og-ulf-fleischer-fynboerne-155874",
+"id": "c928ba7560",
+"q": "Kom til Grønlandsk Bal med Chr. Søgaard Trio og Ulf Fleischer",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b212b2f9035c-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
+"artist": "Simon & Garfunkel Tribute",
+"venue": "Kulturmaskinen",
+"date": "2027-09-15",
+"time": "20:00",
+"price_min": 325,
+"price_max": 325,
+"price_text": "325 kr.",
+"genre": "soul/funk",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/simon-garfunkel-tribute-154308",
+"id": "7b547e4c2a",
+"q": "Simon & Garfunkel Tribute",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6aeaf52017706-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "Elgars cellokoncert & Beethovens 5.",
 "venue": "Odense Koncerthus",
 "date": "2027-09-16",
@@ -4324,6 +4914,30 @@ let D=[
 ]
 },
 {
+"artist": "Kom Til Bal - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-09-29",
+"time": "19:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-fynboerne-155869",
+"id": "1a15843117",
+"q": "Kom Til Bal",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b211f747d0e9-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "BLEUSE & MAHLERS 2.",
 "venue": "Odense Koncerthus",
 "date": "2027-09-30",
@@ -4369,6 +4983,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://odeonodense.dk/img/containers/assets/events/neighbours-and-friends_oktober_2027.jpg/192b451dd110ecd2ad1ab12bfe510487/neighbours-and-friends_oktober_2027.jpg",
+"th": null
+},
+{
+"artist": "1991 - En hyldest til 90'ernes største musikår",
+"venue": "Kulturmaskinen",
+"date": "2027-10-07",
+"time": "20:00",
+"price_min": 295,
+"price_max": 295,
+"price_text": "295 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/1991-en-hyldest-til-90-ernes-storste-musikar-151462",
+"id": "c79878e86d",
+"q": "1991",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6a704a2abbbf0-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -4516,6 +5154,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://odensesymfoni.dk/wp-content/uploads/2026/09/271021-Koncertbillede_2027_web_m_guides_1000x667px_35.jpg",
+"th": null
+},
+{
+"artist": "Kom Til Bal - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-10-27",
+"time": "19:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-fynboerne-155868",
+"id": "ab090799f3",
+"q": "Kom Til Bal",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b211edd496df-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -4715,6 +5377,30 @@ let D=[
 ]
 },
 {
+"artist": "Kom til Bal med Bent og Ove - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-11-19",
+"time": "19:00",
+"price_min": 100,
+"price_max": 100,
+"price_text": "100 kr.",
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-med-bent-og-ove-fynboerne-155875",
+"id": "be4fe210f8",
+"q": "Kom til Bal med Bent og Ove",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b212bb22d65e-large.png?w=1200&fm=jpg",
+"th": null
+},
+{
 "artist": "SØNDAGSMATINÉ",
 "venue": "ODEON",
 "date": "2027-11-21",
@@ -4736,6 +5422,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://odensesymfoni.dk/wp-content/uploads/2026/09/271121-Koncertbillede_2027_web_m_guides_1000x667px_40.jpg",
+"th": null
+},
+{
+"artist": "Kom Til Bal - Fynboerne",
+"venue": "Kulturmaskinen",
+"date": "2027-11-24",
+"time": "19:00",
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://kulturmaskinen.dk/events/kom-til-bal-fynboerne-155870",
+"id": "331a2812df",
+"q": "Kom Til Bal",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": "https://media.uheadless.com/vwwnsocyrx/advanced/286/286_6b2120191d28f-large.png?w=1200&fm=jpg",
 "th": null
 },
 {
@@ -4885,7 +5595,10 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://odeonodense.dk/img/containers/assets/events/dummy_billeder/Julekoncert-stig-rossen_december_2022.jpg/4bd10ef64fbcc0a9832664627b26920f.jpg",
-"th": null
+"th": null,
+"rel": [
+"Kaya Brüel"
+]
 },
 {
 "artist": "ALLETIDERS JUL",
@@ -5037,7 +5750,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="30. december 2026 kl. 12:38";
+const SNAP="30. december 2026 kl. 13:58";
 const START="2026-12-30",END="2027-12-30";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5470,7 +6183,9 @@ function drawHome(P,S,sold){
  const byWhen=items=>[...items].sort((a,b)=>when(a).localeCompare(when(b)));
  const rows=items=>asTiles()?tiles(items.map(reg),best):`<ol class="ev">${items.map(g=>row(best(reg(g)),false,g)).join('')}</ol>`;
  // Hovednavnet: aftenens stærkeste bud. Er der intet tilbage i aften, ugens stærkeste.
- const T=S.tonight.items,own=T.length>0,led=T[0]||S.week.items[0],week=(own?S.week.items:S.week.items.slice(1)).slice(0,8);
+ // Er ugen også tom, det stærkeste af de næste.
+ const T=S.tonight.items,own=T.length>0,next=S.next||[],top=g=>score(best(g),null);
+ const led=T[0]||S.week.items[0]||(next.length?next.reduce((a,b)=>top(b)>top(a)?b:a):null),week=[...S.week.items,...next].filter(g=>g!==led).slice(0,8);
  let h='';
  if(led){
   h+=`<section class="sec first" aria-labelledby="h-tonight"><h2 class="sr" id="h-tonight">${own?'I dag':'Næste store navn'}</h2><ol class="cards big">${card(reg(led),best(led))}</ol>`;
@@ -5481,7 +6196,7 @@ function drawHome(P,S,sold){
  // Dine egne kommende koncerter: grunden til at kigge forbi igen. Kun, når man har nogen
  const mine=D.filter(e=>favs.has(e.id)),near=mine.filter(e=>e.date<=iso(add(pd(TODAY),14))).slice(0,4);
  if(near.length&&!filterCount(st))h+=sec('favs','Dine koncerter','De næste to uger',asTiles()?tiles(near.map(e=>({events:[e]})),best):`<ol class="ev">${near.map(e=>row(e)).join('')}</ol>`,mine.length,'favoritter');
- if(week.length)h+=sec('week','Denne uge','',rows(byWhen(week)),S.week.total,'koncerter de næste 7 dage');
+ if(week.length)h+=next.length?sec('next','De næste koncerter','',rows(byWhen(week)),0):sec('week','Denne uge','',rows(byWhen(week)),S.week.total,'koncerter de næste 7 dage');
  // Sjælden og hurtigt væk: vises kun, når der er nogen. Hver dato for sig, for det er den, der er blevet ledig
  const back=P.filter(e=>e.back&&!past(e)).slice(0,8);
  if(back.length)h+=sec('back','Billetter igen','Var udsolgt, men er kommet til salg igen',asTiles()?tiles(back.map(e=>({events:[e]})),best):`<ol class="ev">${back.map(e=>row(e)).join('')}</ol>`,0);
@@ -5491,7 +6206,7 @@ function drawHome(P,S,sold){
  if(sold)h+=`<button class="udsgl uh" type="button" data-see="sold">${soldTxt(sold)}</button>`;
  $('list').innerHTML=h;
  // Skiftet mellem liste og billeder står ved den første liste, det gælder for
- const hd=$('list').querySelector('[aria-labelledby=h-favs] .sech,[aria-labelledby=h-week] .sech,[aria-labelledby=h-back] .sech,[aria-labelledby=h-deals] .sech');if(hd)hd.append($('lay'));else $('lay').hidden=true;
+ const hd=$('list').querySelector('[aria-labelledby=h-favs] .sech,[aria-labelledby=h-week] .sech,[aria-labelledby=h-next] .sech,[aria-labelledby=h-back] .sech,[aria-labelledby=h-deals] .sech');if(hd)hd.append($('lay'));else $('lay').hidden=true;
 }
 // Kolonneoverskrift og dagsoverskrift med stort dagstal
 const colh=t=>`<div class="colh" aria-hidden="true"><span>${t}</span><span>Kunstner</span><span>Spillested</span><span>Genre</span><span>Pris</span></div>`;

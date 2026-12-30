@@ -1211,6 +1211,8 @@ function pickSections(events, today, taste, newIdSet, now) {
   const MAX_PER_VENUE = 2;
   const MAX_PER_GENRE_WEEK = 3;
   const STARTED = 30;
+  const THIN_WEEK = 4;       // færre end så mange i ugen: fyld op med de næste
+  const NEXT = 8;            // så mange kort bliver det i alt
   // Efterspørgsel: en gruppe med både udsolgte og ledige datoer (fx en ekstrakoncert) er populær.
   const DEMAND = 2;
   const vis = events.filter((e) => e.date >= today && !tasteHides(e, taste));
@@ -1244,8 +1246,17 @@ function pickSections(events, today, taste, newIdSet, now) {
   const dl = vis.filter((e) => e.deal);
   const fr = newIdSet && newIdSet.size ? vis.filter((e) => newIdSet.has(e.id)) : [];
   const tonight = pick(tn, 3, 0, (e) => notStarted(e) && !e.sold_out);
+  const week = pick(wk, 9, MAX_PER_GENRE_WEEK), deals = pick(dl, 5), fresh = fr.length ? pick(fr, 5) : null;
+  // Tynd uge (de mindre byer): de næste koncerter i tidsorden, så forsiden altid har noget at kigge på.
+  // Ingen score og intet loft pr. spillested: overskriften lover de næste. Er der ingen til hovednavnet, hentes én mere.
+  let next = null;
+  if (week.items.length < THIN_WEEK) {
+    const later = vis.filter((e) => e.date > today && !e.sold_out && pickable(e))
+      .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+    next = groupRepeats(later).filter((g) => !used.has(g.key)).slice(0, NEXT + (tonight.items.length ? 0 : 1) - week.items.length);
+  }
   return {
-    tonight, week: pick(wk, 9, MAX_PER_GENRE_WEEK), deals: pick(dl, 5), fresh: fr.length ? pick(fr, 5) : null,
+    tonight, week, deals, fresh, next,
     all: { total: vis.length }, hidden: events.filter((e) => e.date >= today).length - vis.length,
   };
 }
@@ -18688,7 +18699,7 @@ let D=[
 "price_max": 250,
 "price_text": "250 kr. inkl. gebyr",
 "genre": "rock",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.hotelcecil.dk/datoer/rikas",
 "id": "f46b54881b",
 "q": "Rikas",
@@ -43289,7 +43300,7 @@ let D=[
 ]
 }
 ];
-const SNAP="30. december 2026 kl. 12:38";
+const SNAP="30. december 2026 kl. 13:58";
 const START="2026-12-30",END="2027-12-30";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -43722,7 +43733,9 @@ function drawHome(P,S,sold){
  const byWhen=items=>[...items].sort((a,b)=>when(a).localeCompare(when(b)));
  const rows=items=>asTiles()?tiles(items.map(reg),best):`<ol class="ev">${items.map(g=>row(best(reg(g)),false,g)).join('')}</ol>`;
  // Hovednavnet: aftenens stærkeste bud. Er der intet tilbage i aften, ugens stærkeste.
- const T=S.tonight.items,own=T.length>0,led=T[0]||S.week.items[0],week=(own?S.week.items:S.week.items.slice(1)).slice(0,8);
+ // Er ugen også tom, det stærkeste af de næste.
+ const T=S.tonight.items,own=T.length>0,next=S.next||[],top=g=>score(best(g),null);
+ const led=T[0]||S.week.items[0]||(next.length?next.reduce((a,b)=>top(b)>top(a)?b:a):null),week=[...S.week.items,...next].filter(g=>g!==led).slice(0,8);
  let h='';
  if(led){
   h+=`<section class="sec first" aria-labelledby="h-tonight"><h2 class="sr" id="h-tonight">${own?'I dag':'Næste store navn'}</h2><ol class="cards big">${card(reg(led),best(led))}</ol>`;
@@ -43733,7 +43746,7 @@ function drawHome(P,S,sold){
  // Dine egne kommende koncerter: grunden til at kigge forbi igen. Kun, når man har nogen
  const mine=D.filter(e=>favs.has(e.id)),near=mine.filter(e=>e.date<=iso(add(pd(TODAY),14))).slice(0,4);
  if(near.length&&!filterCount(st))h+=sec('favs','Dine koncerter','De næste to uger',asTiles()?tiles(near.map(e=>({events:[e]})),best):`<ol class="ev">${near.map(e=>row(e)).join('')}</ol>`,mine.length,'favoritter');
- if(week.length)h+=sec('week','Denne uge','',rows(byWhen(week)),S.week.total,'koncerter de næste 7 dage');
+ if(week.length)h+=next.length?sec('next','De næste koncerter','',rows(byWhen(week)),0):sec('week','Denne uge','',rows(byWhen(week)),S.week.total,'koncerter de næste 7 dage');
  // Sjælden og hurtigt væk: vises kun, når der er nogen. Hver dato for sig, for det er den, der er blevet ledig
  const back=P.filter(e=>e.back&&!past(e)).slice(0,8);
  if(back.length)h+=sec('back','Billetter igen','Var udsolgt, men er kommet til salg igen',asTiles()?tiles(back.map(e=>({events:[e]})),best):`<ol class="ev">${back.map(e=>row(e)).join('')}</ol>`,0);
@@ -43743,7 +43756,7 @@ function drawHome(P,S,sold){
  if(sold)h+=`<button class="udsgl uh" type="button" data-see="sold">${soldTxt(sold)}</button>`;
  $('list').innerHTML=h;
  // Skiftet mellem liste og billeder står ved den første liste, det gælder for
- const hd=$('list').querySelector('[aria-labelledby=h-favs] .sech,[aria-labelledby=h-week] .sech,[aria-labelledby=h-back] .sech,[aria-labelledby=h-deals] .sech');if(hd)hd.append($('lay'));else $('lay').hidden=true;
+ const hd=$('list').querySelector('[aria-labelledby=h-favs] .sech,[aria-labelledby=h-week] .sech,[aria-labelledby=h-next] .sech,[aria-labelledby=h-back] .sech,[aria-labelledby=h-deals] .sech');if(hd)hd.append($('lay'));else $('lay').hidden=true;
 }
 // Kolonneoverskrift og dagsoverskrift med stort dagstal
 const colh=t=>`<div class="colh" aria-hidden="true"><span>${t}</span><span>Kunstner</span><span>Spillested</span><span>Genre</span><span>Pris</span></div>`;

@@ -1211,6 +1211,8 @@ function pickSections(events, today, taste, newIdSet, now) {
   const MAX_PER_VENUE = 2;
   const MAX_PER_GENRE_WEEK = 3;
   const STARTED = 30;
+  const THIN_WEEK = 4;       // færre end så mange i ugen: fyld op med de næste
+  const NEXT = 8;            // så mange kort bliver det i alt
   // Efterspørgsel: en gruppe med både udsolgte og ledige datoer (fx en ekstrakoncert) er populær.
   const DEMAND = 2;
   const vis = events.filter((e) => e.date >= today && !tasteHides(e, taste));
@@ -1244,8 +1246,17 @@ function pickSections(events, today, taste, newIdSet, now) {
   const dl = vis.filter((e) => e.deal);
   const fr = newIdSet && newIdSet.size ? vis.filter((e) => newIdSet.has(e.id)) : [];
   const tonight = pick(tn, 3, 0, (e) => notStarted(e) && !e.sold_out);
+  const week = pick(wk, 9, MAX_PER_GENRE_WEEK), deals = pick(dl, 5), fresh = fr.length ? pick(fr, 5) : null;
+  // Tynd uge (de mindre byer): de næste koncerter i tidsorden, så forsiden altid har noget at kigge på.
+  // Ingen score og intet loft pr. spillested: overskriften lover de næste. Er der ingen til hovednavnet, hentes én mere.
+  let next = null;
+  if (week.items.length < THIN_WEEK) {
+    const later = vis.filter((e) => e.date > today && !e.sold_out && pickable(e))
+      .sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+    next = groupRepeats(later).filter((g) => !used.has(g.key)).slice(0, NEXT + (tonight.items.length ? 0 : 1) - week.items.length);
+  }
   return {
-    tonight, week: pick(wk, 9, MAX_PER_GENRE_WEEK), deals: pick(dl, 5), fresh: fr.length ? pick(fr, 5) : null,
+    tonight, week, deals, fresh, next,
     all: { total: vis.length }, hidden: events.filter((e) => e.date >= today).length - vis.length,
   };
 }
@@ -1936,6 +1947,30 @@ let D=[
 ]
 },
 {
+"artist": "MARE",
+"venue": "turkis",
+"date": "2027-01-16",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/mare",
+"id": "76e3498763",
+"q": "Mare",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "Syng! Syng! Syng!",
 "venue": "Musikhuset Aarhus",
 "date": "2027-01-18",
@@ -2157,6 +2192,30 @@ let D=[
 "th": null
 },
 {
+"artist": "BAR' FUNK X TURKIS",
+"venue": "turkis",
+"date": "2027-01-22",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "soul/funk",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/bar-funk-x-turkis",
+"id": "4b625bd008",
+"q": "Bar' Funk X Turkis",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "Marmen Quartet og Mathias Kjøller",
 "venue": "Musikhuset Aarhus",
 "date": "2027-01-23",
@@ -2231,7 +2290,8 @@ let D=[
 "img": "https://voxhall.dk/wp-content/uploads/2026/02/Hvalfugl-2-1.jpg",
 "th": "https://voxhall.dk/wp-content/uploads/2026/02/Hvalfugl-2-1-768x512.jpg",
 "rel": [
-"Svaneborg Kardyb"
+"Svaneborg Kardyb",
+"Girls In Airports"
 ]
 },
 {
@@ -2280,6 +2340,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://cdn.sanity.io/images/zr3nrpl4/production/1d8b04aa8b11e4c559a7d5d0135f5392ace8c64f-3000x2753.jpg?w=1200&h=630&fm=jpg&q=80&fit=crop&crop=focalpoint",
+"th": null
+},
+{
+"artist": "NATDISK",
+"venue": "turkis",
+"date": "2027-01-23",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/natdisk",
+"id": "f0f17ed6c4",
+"q": "Natdisk",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
 "th": null
 },
 {
@@ -2559,6 +2643,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://cdn.sanity.io/images/zr3nrpl4/production/848b35ad37a1b866e4313859de7fd7d55ff7868b-2000x1321.png?w=1200&h=630&fm=jpg&q=80&fit=crop&crop=focalpoint",
+"th": null
+},
+{
+"artist": "TURKIS' 5-ÅRS FØDSELSDAG",
+"venue": "turkis",
+"date": "2027-01-29",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/turkis-5-ars-fodselsdag",
+"id": "53294f9b83",
+"q": "Turkis' 5-Års Fødselsdag",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
 "th": null
 },
 {
@@ -3084,6 +3192,30 @@ let D=[
 "th": "https://voxhall.dk/wp-content/uploads/2026/11/Jakob-Bro-2-768x935.jpg"
 },
 {
+"artist": "MAZAHER",
+"venue": "turkis",
+"date": "2027-02-05",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "verdensmusik",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/mazaher",
+"id": "042e12972e",
+"q": "Mazaher",
+"listeners": 67,
+"fans": 67,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": 7108289,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "Slagger Lund & Cityassistenterne [Sp ...",
 "venue": "Radar",
 "date": "2027-02-05",
@@ -3269,6 +3401,33 @@ let D=[
 "Friða Saiya",
 "Kedde",
 "Bogfinkevej"
+]
+},
+{
+"artist": "ETENESH WASSIÉ",
+"venue": "turkis",
+"date": "2027-02-06",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "verdensmusik",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/etenesh-wassie",
+"id": "1fabd66dfa",
+"q": "Etenesh Wassié",
+"listeners": 176,
+"fans": 176,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null,
+"rel": [
+"Tamikrest"
 ]
 },
 {
@@ -4100,6 +4259,30 @@ let D=[
 "th": null
 },
 {
+"artist": "DAWDA JOBARTEH FEAT. ØYUNN & SVANEBORG",
+"venue": "turkis",
+"date": "2027-02-20",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/dawda-jobarteh-feat-oyunn-svaneborg",
+"id": "f51887ca65",
+"q": "Dawda Jobarteh Feat. Øyunn & Svaneborg",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "Pernille & Teitur",
 "venue": "Musikhuset Aarhus",
 "date": "2027-02-21",
@@ -4641,6 +4824,30 @@ let D=[
 "th": null
 },
 {
+"artist": "FINAL DESCENT & MOVEMENT SHAPED LIKE A HEART: FIRE! ORCHESTRA COMMUNITY-BASED ACTIVITIES",
+"venue": "turkis",
+"date": "2027-02-26",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/final-descent-movement-shaped-like-a-heart-fire-orchestra-community-based-activities",
+"id": "8cb4dd713c",
+"q": "Final Descent & Movement Shaped Like A Heart: Fire! Orchestra Community-Based Activities",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "Inventory + Pancho (UK) [SUPPORT: Wo ...",
 "venue": "Radar",
 "date": "2027-02-26",
@@ -4835,6 +5042,58 @@ let D=[
 "area": "Godsbanen",
 "seen": "",
 "img": "https://radarlive.dk/media/g4vdeiie/covers-5.png?rxy=0.504,0.5426257695934328&width=1200&height=630&v=1dd87c7e8007a50&hmac=e7871bc873114a63df535be51e7297cc6991bbc59581e19d2d9b8138c62c9270",
+"th": null
+},
+{
+"artist": "GIRLS IN AIRPORTS",
+"venue": "turkis",
+"date": "2027-02-27",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "jazz",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/girls-in-airports",
+"id": "5b249c0f41",
+"q": "Girls In Airports",
+"listeners": 1635,
+"fans": 1635,
+"pic": "https://cdn-images.dzcdn.net/images/artist/5100ee7076440bf4dc166d4d322fc0e8/250x250-000000-80-0-0.jpg",
+"deal": false,
+"spotify_id": null,
+"deezer_id": 4115242,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null,
+"rel": [
+"Svaneborg Kardyb",
+"Hvalfugl"
+]
+},
+{
+"artist": "GIRLS IN AIRPORTS FEAT. CESAR JOANIQUET",
+"venue": "turkis",
+"date": "2027-02-27",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "jazz",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/girls-in-airports-feat-cesar-joaniquet",
+"id": "5c3c2fff5d",
+"q": "Girls In Airports Feat. Cesar Joaniquet",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
 "th": null
 },
 {
@@ -5336,6 +5595,33 @@ let D=[
 "Kalaset",
 "Sofie1998",
 "Albert Heath"
+]
+},
+{
+"artist": "SULAF",
+"venue": "turkis",
+"date": "2027-03-05",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "rock",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/sulaf",
+"id": "1b8c32dd6c",
+"q": "Sulaf",
+"listeners": 253,
+"fans": 253,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": 149507112,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null,
+"rel": [
+"Tamikrest"
 ]
 },
 {
@@ -5930,6 +6216,30 @@ let D=[
 "th": null
 },
 {
+"artist": "MARLEY MARATON",
+"venue": "turkis",
+"date": "2027-03-13",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/marley-maraton",
+"id": "430c822f43",
+"q": "Marley Maraton",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "Gårdsangerne fra Thy",
 "venue": "Train",
 "date": "2027-03-14",
@@ -6229,6 +6539,30 @@ let D=[
 "rel": [
 "Lisa Nilsson"
 ]
+},
+{
+"artist": "LOMA REQS",
+"venue": "turkis",
+"date": "2027-03-19",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/loma-reqs",
+"id": "34e660357b",
+"q": "Loma Reqs",
+"listeners": 28,
+"fans": 28,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
 },
 {
 "artist": "Trio con Brio med gæster",
@@ -6612,6 +6946,30 @@ let D=[
 ]
 },
 {
+"artist": "TOTAL HIP REPLACEMENT & ANYANKOFO",
+"venue": "turkis",
+"date": "2027-04-02",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "verdensmusik",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/total-hip-replacement",
+"id": "960f4ab3dd",
+"q": "Total Hip Replacement & Anyankofo",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "Classical Mornings",
 "venue": "Musikhuset Aarhus",
 "date": "2027-04-03",
@@ -6981,6 +7339,33 @@ let D=[
 "th": null
 },
 {
+"artist": "SÖNDÖRGŐ",
+"venue": "turkis",
+"date": "2027-04-08",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "folk",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/sondorgo",
+"id": "c831ffc78c",
+"q": "Söndörgő",
+"listeners": 1300,
+"fans": 1300,
+"pic": "https://cdn-images.dzcdn.net/images/artist/9bd8b3be5468c1a5989de06ec6482456/250x250-000000-80-0-0.jpg",
+"deal": false,
+"spotify_id": null,
+"deezer_id": 1387720,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null,
+"rel": [
+"Fanfare Ciocărlia"
+]
+},
+{
 "artist": "Bruckner 7",
 "venue": "Musikhuset Aarhus",
 "date": "2027-04-09",
@@ -7237,7 +7622,11 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://cdn.sanity.io/images/zr3nrpl4/production/0976d3c2bbabc4a79880be74efa545e37f8753a5-3556x4000.jpg?w=1200&h=630&fm=jpg&q=80&fit=crop&crop=focalpoint",
-"th": null
+"th": null,
+"rel": [
+"Etenesh Wassié",
+"Sulaf"
+]
 },
 {
 "artist": "Koncertcafé Aarhus",
@@ -8454,6 +8843,30 @@ let D=[
 "th": null
 },
 {
+"artist": "ROOTS&HYBRID FESTIVAL",
+"venue": "turkis",
+"date": "2027-05-07",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/roots-hybrid-2027",
+"id": "92e8e4c2cd",
+"q": "Roots&Hybrid Festival",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "SPOT Festival",
 "venue": "Musikhuset Aarhus",
 "date": "2027-05-08",
@@ -8475,6 +8888,30 @@ let D=[
 "area": "Midtbyen",
 "seen": "",
 "img": "https://www.datocms-assets.com/98810/1793629228-spot-2027_hjemmeside.jpg?auto=format&fit=max&w=1200",
+"th": null
+},
+{
+"artist": "ROOTS&HYBRID FESTIVAL",
+"venue": "turkis",
+"date": "2027-05-08",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/roots-hybrid-festival",
+"id": "e31869fb07",
+"q": "Roots&Hybrid Festival",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
 "th": null
 },
 {
@@ -9624,6 +10061,7 @@ let D=[
 "img": "https://www.datocms-assets.com/98810/1792040486-feature_35434.jpg?auto=format&fit=max&w=1200",
 "th": null,
 "rel": [
+"Girls In Airports",
 "Hvalfugl"
 ]
 },
@@ -10304,6 +10742,33 @@ let D=[
 "seen": "",
 "img": "https://www.datocms-assets.com/98810/1791453959-feature_34979.jpg?auto=format&fit=max&w=1200",
 "th": null
+},
+{
+"artist": "FANFARE CIOCĂRLIA + BILI BOOTCUT",
+"venue": "turkis",
+"date": "2027-10-01",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "folk",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/fanfare-ciocarlia",
+"id": "9cd5ec2fa9",
+"q": "Fanfare Ciocărlia",
+"listeners": 17280,
+"fans": 17280,
+"pic": "https://cdn-images.dzcdn.net/images/artist/f1f1c0de3fadbc95b7378d8b752485f5/250x250-000000-80-0-0.jpg",
+"deal": false,
+"spotify_id": null,
+"deezer_id": 169931,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null,
+"rel": [
+"Söndörgő"
+]
 },
 {
 "artist": "Billy Cross Band",
@@ -11026,6 +11491,30 @@ let D=[
 "th": "https://voxhall.dk/wp-content/uploads/2026/08/Septic-Flesh-2-768x576.jpg"
 },
 {
+"artist": "KALAHA FEAT. VIKTORIA SØNDERGAARD",
+"venue": "turkis",
+"date": "2027-11-19",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "andet",
+"sold_out": false,
+"url": "https://www.turkis.nu/event/kalaha-feat-viktoria-sondergaard",
+"id": "2a9af9cd83",
+"q": "Kalaha Feat. Viktoria Søndergaard",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Midtbyen",
+"seen": "",
+"img": null,
+"th": null
+},
+{
 "artist": "Karen Mukupa",
 "venue": "Radar",
 "date": "2027-11-20",
@@ -11593,7 +12082,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="30. december 2026 kl. 12:38";
+const SNAP="30. december 2026 kl. 13:58";
 const START="2026-12-30",END="2027-12-30";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12026,7 +12515,9 @@ function drawHome(P,S,sold){
  const byWhen=items=>[...items].sort((a,b)=>when(a).localeCompare(when(b)));
  const rows=items=>asTiles()?tiles(items.map(reg),best):`<ol class="ev">${items.map(g=>row(best(reg(g)),false,g)).join('')}</ol>`;
  // Hovednavnet: aftenens stærkeste bud. Er der intet tilbage i aften, ugens stærkeste.
- const T=S.tonight.items,own=T.length>0,led=T[0]||S.week.items[0],week=(own?S.week.items:S.week.items.slice(1)).slice(0,8);
+ // Er ugen også tom, det stærkeste af de næste.
+ const T=S.tonight.items,own=T.length>0,next=S.next||[],top=g=>score(best(g),null);
+ const led=T[0]||S.week.items[0]||(next.length?next.reduce((a,b)=>top(b)>top(a)?b:a):null),week=[...S.week.items,...next].filter(g=>g!==led).slice(0,8);
  let h='';
  if(led){
   h+=`<section class="sec first" aria-labelledby="h-tonight"><h2 class="sr" id="h-tonight">${own?'I dag':'Næste store navn'}</h2><ol class="cards big">${card(reg(led),best(led))}</ol>`;
@@ -12037,7 +12528,7 @@ function drawHome(P,S,sold){
  // Dine egne kommende koncerter: grunden til at kigge forbi igen. Kun, når man har nogen
  const mine=D.filter(e=>favs.has(e.id)),near=mine.filter(e=>e.date<=iso(add(pd(TODAY),14))).slice(0,4);
  if(near.length&&!filterCount(st))h+=sec('favs','Dine koncerter','De næste to uger',asTiles()?tiles(near.map(e=>({events:[e]})),best):`<ol class="ev">${near.map(e=>row(e)).join('')}</ol>`,mine.length,'favoritter');
- if(week.length)h+=sec('week','Denne uge','',rows(byWhen(week)),S.week.total,'koncerter de næste 7 dage');
+ if(week.length)h+=next.length?sec('next','De næste koncerter','',rows(byWhen(week)),0):sec('week','Denne uge','',rows(byWhen(week)),S.week.total,'koncerter de næste 7 dage');
  // Sjælden og hurtigt væk: vises kun, når der er nogen. Hver dato for sig, for det er den, der er blevet ledig
  const back=P.filter(e=>e.back&&!past(e)).slice(0,8);
  if(back.length)h+=sec('back','Billetter igen','Var udsolgt, men er kommet til salg igen',asTiles()?tiles(back.map(e=>({events:[e]})),best):`<ol class="ev">${back.map(e=>row(e)).join('')}</ol>`,0);
@@ -12047,7 +12538,7 @@ function drawHome(P,S,sold){
  if(sold)h+=`<button class="udsgl uh" type="button" data-see="sold">${soldTxt(sold)}</button>`;
  $('list').innerHTML=h;
  // Skiftet mellem liste og billeder står ved den første liste, det gælder for
- const hd=$('list').querySelector('[aria-labelledby=h-favs] .sech,[aria-labelledby=h-week] .sech,[aria-labelledby=h-back] .sech,[aria-labelledby=h-deals] .sech');if(hd)hd.append($('lay'));else $('lay').hidden=true;
+ const hd=$('list').querySelector('[aria-labelledby=h-favs] .sech,[aria-labelledby=h-week] .sech,[aria-labelledby=h-next] .sech,[aria-labelledby=h-back] .sech,[aria-labelledby=h-deals] .sech');if(hd)hd.append($('lay'));else $('lay').hidden=true;
 }
 // Kolonneoverskrift og dagsoverskrift med stort dagstal
 const colh=t=>`<div class="colh" aria-hidden="true"><span>${t}</span><span>Kunstner</span><span>Spillested</span><span>Genre</span><span>Pris</span></div>`;
