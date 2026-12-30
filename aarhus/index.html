@@ -58,7 +58,7 @@ header{padding-block:0}
    og peger man på en by i listen, viser logoet dens udsving.
    Baren måler sin egen bredde (.barw), så den også passer, når sidepanelet tager plads.
    Smal: mærket øverst, søgegruppen under. Mellem: på samme række. Bred: søgegruppen fylder
-   præcis de fire sidste faner. "Gem som app" vises kun på telefon, yderst til højre. */
+   præcis de fire sidste faner. */
 .barw{container:bar/inline-size;position:relative}
 .barw:has(.byv[open]){z-index:30}
 .bar{--logo:26px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0 0}
@@ -705,10 +705,8 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  .day .tile:last-child:nth-child(odd) h3{grid-row:1}.day .tile:last-child:nth-child(odd) .tv{grid-row:2}
 .day .tile:last-child:nth-child(odd) .tp{grid-row:3;align-self:end;margin-bottom:12px}
 }
-.gem{display:inline-flex;justify-self:end;align-items:center;gap:7px;min-width:24px;min-height:48px;padding:0;border:0;background:none;color:var(--text);font:500 14.5px/1 var(--sans);white-space:nowrap}
+.gem{display:flex;align-items:center;gap:8px;width:max-content;min-height:48px;margin:4px 0 12px;padding:0 16px;border:1px solid var(--line-2);background:none;color:var(--text);font:500 14.5px/1 var(--sans);white-space:nowrap;cursor:pointer}
 .gem svg{flex:none}
-/* De mindste telefoner: bare "App" */
-@container bar (max-width:315px){.gem .gl{display:none}.gem .ga{display:inline-block}.gem .ga::first-letter{text-transform:uppercase}}
 .gem[hidden]{display:none}
 .gb{width:min(400px,calc(100vw - 32px));max-height:calc(100svh - 32px);padding:0 18px 20px;border:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.45}
 .gb::backdrop{background:var(--scrim)}
@@ -733,7 +731,6 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
     <h1 id="top" tabindex="-1"><a href="./" id="home">HØR<span class="sl">/</span>LIVE<span class="sr"> – koncerter i Aarhus, til forsiden</span></a></h1>
 <details class="byv" id="byv"><summary>Aarhus<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><span class="sr"> - skift by</span></summary><div class="byvl"><a href="../aalborg/" style="--uds:.15em 0.51em,.15em 0.31em,.15em 0.64em,.15em 0.73em">Aalborg</a><a href="./" aria-current="page" style="--uds:.15em 0.73em,.15em 0.42em,.15em 0.57em,.15em 0.3em">Aarhus</a><a href="../" style="--uds:.15em 0.38em,.15em 0.61em,.15em 0.73em,.15em 0.47em">København</a><a href="../odense/" style="--uds:.15em 0.32em,.15em 0.73em,.15em 0.41em,.15em 0.6em">Odense</a></div></details>
    </div>
-   <button class="gem" id="gem" type="button" aria-haspopup="dialog" aria-label="Gem som app" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 8.5v7M8.5 12h7"/></svg><span><span class="gl">Gem som </span><span class="ga">app</span></span></button>
   <div class="ctl" role="search">
    <div class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -780,7 +777,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
  </div>
 </header>
 <main><div class="wrap" id="list"></div></main>
-<footer class="foot"><div class="wrap"><span id="snap"></span><span>Fans og billeder: Deezer</span><span id="stat" hidden>Anonym statistik uden cookies</span><span id="copy"></span></div></footer>
+<footer class="foot"><div class="wrap"><button class="gem" id="gem" type="button" aria-haspopup="dialog" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Gem som app</span></button><span id="snap"></span><span>Fans og billeder: Deezer</span><span id="stat" hidden>Anonym statistik uden cookies</span><span id="copy"></span></div></footer>
 <aside class="lp off" id="lp" role="dialog" aria-modal="false" aria-labelledby="lpt" hidden>
  <div class="lph" id="lph"><span class="grab" aria-hidden="true"></span><div class="lpi"><h2 id="lpt"></h2><p id="lpm"></p></div><button class="btn lpx" id="lpx" type="button" aria-label="Luk afspiller">✕</button></div>
  <div class="lpb" id="lpb"></div>
@@ -11596,7 +11593,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="30. december 2026 kl. 11:39";
+const SNAP="30. december 2026 kl. 12:38";
 const START="2026-12-30",END="2027-12-30";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11661,7 +11658,7 @@ const mname=k=>{const[y,m]=k.split('-').map(Number);return cap(MO[m-1])+' '+y};
  for(const t of['pointerover','focusin'])bv.addEventListener(t,vis);
  for(const t of['pointerleave','focusout','toggle'])bv.addEventListener(t,()=>ms.style.removeProperty('--uds'));
  addEventListener('keydown',e=>{if(e.key==='Escape'&&bv.open){bv.open=false;bv.querySelector('summary').focus()}})}}
-// "Gem som app": kun på telefon i en browser. Knappen står yderst i baren
+// "Gem som app": kun på telefon i en browser. Knappen står øverst i bunden af siden (Jonas, 30.12.2026)
 {const ua=navigator.userAgent,ios=/iPhone|iPod/.test(ua),and=/Android.*Mobile/.test(ua);
  const app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,inde=/FBAN|FBAV|FB_IAB|Instagram/.test(ua);
  if((ios||and)&&!app){
