@@ -2,6 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
+<script>try{const s={"aarhus": "aarhus/", "odense": "odense/", "aalborg": "aalborg/"}[localStorage.getItem('hoerlive-by')],n=performance.getEntriesByType('navigation')[0];if(s&&!location.hash&&(!n||n.type==='navigate')){location.replace(s);document.write('<plaintext hidden style="display:none">')}}catch(_){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <!-- Ikon: K/ fra logoet, tegnet som former. PNG til browsere uden SVG-ikoner. Hjemmeskærmens er en rigtig fil (publish.py lægger den op) -->
@@ -13,7 +14,7 @@
 <meta property="og:title" content="HØR/LIVE">
 <meta property="og:description" content="Koncerter i København det næste år, med billetpris.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://jonas0405.github.io/hoerlive/">
+<meta property="og:url" content="https://jonas0405.github.io/hoerlive/kbh/">
 <meta property="og:image" content="https://jonas0405.github.io/hoerlive/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -729,7 +730,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
   <div class="barw"><div class="bar">
    <div class="mast">
     <h1 id="top" tabindex="-1"><a href="./" id="home">HØR<span class="sl">/</span>LIVE<span class="sr"> – koncerter i København, til forsiden</span></a></h1>
-<details class="byv" id="byv"><summary>København<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><span class="sr"> - skift by</span></summary><div class="byvl"><a href="aalborg/" style="--uds:.15em 0.51em,.15em 0.31em,.15em 0.64em,.15em 0.73em">Aalborg</a><a href="aarhus/" style="--uds:.15em 0.73em,.15em 0.42em,.15em 0.57em,.15em 0.3em">Aarhus</a><a href="./" aria-current="page" style="--uds:.15em 0.38em,.15em 0.61em,.15em 0.73em,.15em 0.47em">København</a><a href="odense/" style="--uds:.15em 0.32em,.15em 0.73em,.15em 0.41em,.15em 0.6em">Odense</a></div></details>
+<details class="byv" id="byv"><summary>København<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><span class="sr"> - skift by</span></summary><div class="byvl"><a href="aalborg/" data-by="aalborg" style="--uds:.15em 0.51em,.15em 0.31em,.15em 0.64em,.15em 0.73em">Aalborg</a><a href="aarhus/" data-by="aarhus" style="--uds:.15em 0.73em,.15em 0.42em,.15em 0.57em,.15em 0.3em">Aarhus</a><a href="./" data-by="kbh" aria-current="page" style="--uds:.15em 0.38em,.15em 0.61em,.15em 0.73em,.15em 0.47em">København</a><a href="odense/" data-by="odense" style="--uds:.15em 0.32em,.15em 0.73em,.15em 0.41em,.15em 0.6em">Odense</a></div></details>
    </div>
   <div class="ctl" role="search">
    <div class="search">
@@ -44586,7 +44587,7 @@ let D=[
 ]
 }
 ];
-const SNAP="30. december 2026 kl. 19:55";
+const SNAP="30. december 2026 kl. 20:25";
 const START="2026-12-30",END="2027-12-30";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -44645,7 +44646,8 @@ const mname=k=>{const[y,m]=k.split('-').map(Number);return cap(MO[m-1])+' '+y};
  // Går man videre med tastaturet, lukker listen
  bv.addEventListener('focusout',e=>{if(e.relatedTarget&&!bv.contains(e.relatedTarget))bv.open=false});
  // Byskift beholder fanen: fra Weekend i København til Weekend i Aarhus. Listen er lukket, hvis man går tilbage
- bv.addEventListener('click',e=>{const a=e.target.closest('.byvl a');if(a){a.hash=viewFromHash()?location.hash:'';bv.open=false}});
+ bv.addEventListener('click',e=>{const a=e.target.closest('.byvl a');if(a){try{localStorage.setItem('hoerlive-by',a.dataset.by)}catch(_){} // forsiden åbner den næste gang
+  a.hash=viewFromHash()?location.hash:'';bv.open=false}});
  // Peger man på en by, viser logoet dens udsving; ellers byens eget
  const ms=bv.closest('.mast'),vis=e=>{const a=e.target.closest?.('.byvl a');if(a)ms.style.setProperty('--uds',a.style.getPropertyValue('--uds'));else ms.style.removeProperty('--uds')};
  for(const t of['pointerover','focusin'])bv.addEventListener(t,vis);
@@ -45206,7 +45208,9 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!ev.defaultPreven
  $('lph').addEventListener('pointerup',end);$('lph').addEventListener('pointercancel',end);
 }
 // Del favoritter og delt liste
-const shareUrl=()=>location.origin+location.pathname+favHash(favs);
+// Links, man deler fra forsiden, peger på byens faste adresse
+const SIDE=new URL('kbh/',location.origin+location.pathname).href;
+const shareUrl=()=>SIDE+favHash(favs);
 function shareUi(){
  const sh=$('share'),bn=$('shr');
  if(shared){bn.hidden=false;sh.hidden=true;
@@ -45295,7 +45299,7 @@ km.addEventListener('click',ev=>{
  else if(act==='share')shareK(e);
  else copyLink(kUrl(e));
 });
-const kUrl=e=>location.origin+location.pathname+kHash(e.id);
+const kUrl=e=>SIDE+kHash(e.id);
 // Åbnet fra iPhones hjemmeskærm er fil-download upålidelig: brug delemenuen. Returnerer true, når filen blev hentet
 function dlIcs(name,text){
  if(navigator.standalone===true&&navigator.canShare){

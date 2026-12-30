@@ -2,12 +2,13 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <!-- Ikon: K/ fra logoet, tegnet som former. PNG til browsere uden SVG-ikoner. Hjemmeskærmens er en rigtig fil (publish.py lægger den op) -->
 <link rel="icon" type="image/png" sizes="48x48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACNklEQVR42u2YvY6bQBDHZ2aX6BwZcOQnuDZPQe3CeZU0zgP5Idy6iCWniETrijaKrFThohz7MSmW22B8+Owc5pJoRwitlt3lx39nYBiAYP+Y4QBrcVCothuBI0JuLOra3zVrPlcm2QuKRNTM72+TD28n5t4IrJGYASW++/T147d7gWB4KCBnryW+eSWAAR6AgAEkRnjBPvQJZBiYWTP7RS0D8WVOfRkQnnxWbBzNHrgeEHf5JvYWHPIieZIkISJmdlK5hlLq593doECIyMxpmuZ5nqap77fWEtFms5nP5y+j0HQ6jeO41d9EHBQIAJRSzOy3zBgjhNBavxgQIjoUf/Y9zwnSZqz0+R768yC90ovxSXnSjiAty3JQIHf7NEk/dwcpEVlrh1bonCA9ACIiIjpey1rL3EOadU6QytaNnW7XE+nJIJVeG2ttlmVZlrmt9XGBiMvlsiiKR8Xr3Q6AZrPZYrE4HrTdbouiQMThgJyVZam11lpLKZuBUFXVYL7fdmqH0gIaRpua4W/76whAASgABaAAFICe83G11hpjjDH+a+pyRZ8uuqvNlM+NqQcDGAbDvwsMloEb1Y/T0x8BGo1GQgghhO9x7SiKXII3mUyOr47H43o6oYhIWPa1B1HXh+Cc6QdAToPdbrder12q20w/9vs9AFRVtVqt4jhuJcV5nrvBu1Ktv/wwyogHjSwAEe4rCwCVUiem95KzX7/o2fVf7N2oK612foAddSLvRqenBwv2n9ovPDo+ks0R+ZsAAAAASUVORK5CYII=">
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M3 7L8.2 7L8.2 13.2L12.4 7L18.4 7L12.9 15L18.8 25L12.7 25L9.6 19.3L8.2 21.2L8.2 25L3 25z'/%3E%3Cpath fill='%23ff4d1f' d='M25 5L29 5L24.6 27L20.6 27z'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <title>HØR/LIVE · Koncerter i Aalborg</title>
 <meta name="description" content="HØR/LIVE: alle koncerter i Aalborg det næste år, med dato, spillested, genre og billetpris.">
 <meta property="og:title" content="HØR/LIVE">
@@ -729,7 +730,7 @@ h3 button[data-open]:focus-visible{outline:2px solid var(--signal);outline-offse
   <div class="barw"><div class="bar">
    <div class="mast">
     <h1 id="top" tabindex="-1"><a href="./" id="home">HØR<span class="sl">/</span>LIVE<span class="sr"> – koncerter i Aalborg, til forsiden</span></a></h1>
-<details class="byv" id="byv"><summary>Aalborg<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><span class="sr"> - skift by</span></summary><div class="byvl"><a href="./" aria-current="page" style="--uds:.15em 0.51em,.15em 0.31em,.15em 0.64em,.15em 0.73em">Aalborg</a><a href="../aarhus/" style="--uds:.15em 0.73em,.15em 0.42em,.15em 0.57em,.15em 0.3em">Aarhus</a><a href="../" style="--uds:.15em 0.38em,.15em 0.61em,.15em 0.73em,.15em 0.47em">København</a><a href="../odense/" style="--uds:.15em 0.32em,.15em 0.73em,.15em 0.41em,.15em 0.6em">Odense</a></div></details>
+<details class="byv" id="byv"><summary>Aalborg<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><span class="sr"> - skift by</span></summary><div class="byvl"><a href="./" data-by="aalborg" aria-current="page" style="--uds:.15em 0.51em,.15em 0.31em,.15em 0.64em,.15em 0.73em">Aalborg</a><a href="../aarhus/" data-by="aarhus" style="--uds:.15em 0.73em,.15em 0.42em,.15em 0.57em,.15em 0.3em">Aarhus</a><a href="../kbh/" data-by="kbh" style="--uds:.15em 0.38em,.15em 0.61em,.15em 0.73em,.15em 0.47em">København</a><a href="../odense/" data-by="odense" style="--uds:.15em 0.32em,.15em 0.73em,.15em 0.41em,.15em 0.6em">Odense</a></div></details>
    </div>
   <div class="ctl" role="search">
    <div class="search">
@@ -5305,7 +5306,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="30. december 2026 kl. 19:55";
+const SNAP="30. december 2026 kl. 20:25";
 const START="2026-12-30",END="2027-12-30";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5364,7 +5365,8 @@ const mname=k=>{const[y,m]=k.split('-').map(Number);return cap(MO[m-1])+' '+y};
  // Går man videre med tastaturet, lukker listen
  bv.addEventListener('focusout',e=>{if(e.relatedTarget&&!bv.contains(e.relatedTarget))bv.open=false});
  // Byskift beholder fanen: fra Weekend i København til Weekend i Aarhus. Listen er lukket, hvis man går tilbage
- bv.addEventListener('click',e=>{const a=e.target.closest('.byvl a');if(a){a.hash=viewFromHash()?location.hash:'';bv.open=false}});
+ bv.addEventListener('click',e=>{const a=e.target.closest('.byvl a');if(a){try{localStorage.setItem('hoerlive-by',a.dataset.by)}catch(_){} // forsiden åbner den næste gang
+  a.hash=viewFromHash()?location.hash:'';bv.open=false}});
  // Peger man på en by, viser logoet dens udsving; ellers byens eget
  const ms=bv.closest('.mast'),vis=e=>{const a=e.target.closest?.('.byvl a');if(a)ms.style.setProperty('--uds',a.style.getPropertyValue('--uds'));else ms.style.removeProperty('--uds')};
  for(const t of['pointerover','focusin'])bv.addEventListener(t,vis);
@@ -5925,7 +5927,9 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!ev.defaultPreven
  $('lph').addEventListener('pointerup',end);$('lph').addEventListener('pointercancel',end);
 }
 // Del favoritter og delt liste
-const shareUrl=()=>location.origin+location.pathname+favHash(favs);
+// Links, man deler fra forsiden, peger på byens faste adresse
+const SIDE=new URL('',location.origin+location.pathname).href;
+const shareUrl=()=>SIDE+favHash(favs);
 function shareUi(){
  const sh=$('share'),bn=$('shr');
  if(shared){bn.hidden=false;sh.hidden=true;
@@ -6014,7 +6018,7 @@ km.addEventListener('click',ev=>{
  else if(act==='share')shareK(e);
  else copyLink(kUrl(e));
 });
-const kUrl=e=>location.origin+location.pathname+kHash(e.id);
+const kUrl=e=>SIDE+kHash(e.id);
 // Åbnet fra iPhones hjemmeskærm er fil-download upålidelig: brug delemenuen. Returnerer true, når filen blev hentet
 function dlIcs(name,text){
  if(navigator.standalone===true&&navigator.canShare){
