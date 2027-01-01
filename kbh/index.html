@@ -1195,6 +1195,18 @@ function firstOpen(g) { return g.events.find((e) => !e.sold_out) || g.events[0];
 
 const lgMin = (t) => { const m = /^(\d{1,2})[:.](\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
 
+// Dagens udsnit af en liste: max stykker, der skifter hver dag, så alle kommer på tur. Uden det står de højest
+// scorede der, til datoen er forbi. Rækkefølgen er fast pr. gruppe (hash af navnet), og starten flytter sig med
+// det gyldne snit: nabodage ligger langt fra hinanden, og en koncert mere eller mindre rykker kun udsnittet én plads.
+function daily(groups, today, max) {
+  if (groups.length <= max) return groups;
+  const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; };
+  const xs = groups.map((g) => [hash(g.key), g]).sort((a, b) => a[0] - b[0] || (a[1].key < b[1].key ? -1 : 1)).map((x) => x[1]);
+  const t = today.split('-').map(Number), day = Date.UTC(t[0], t[1] - 1, t[2]) / 864e5;
+  const i = Math.floor(((day * 0.6180339887498949) % 1) * xs.length);
+  return [...xs.slice(i), ...xs.slice(0, i)];
+}
+
 // Forsidens sektioner. Hver har de bedste grupper (items) og antal koncerter i alt (total) til "Se alle".
 // En gruppe vises højst én gang på forsiden, og højst MAX_PER_VENUE kort pr. spillested i en sektion.
 // now ('HH:MM' i København) fjerner aftenens koncerter, der startede for over STARTED minutter siden; udsolgte er ikke med i I aften.
@@ -1203,6 +1215,7 @@ function pickSections(events, today, taste, newIdSet, now) {
   const MAX_PER_VENUE = 2;
   const MAX_PER_GENRE_WEEK = 3;
   const STARTED = 30;
+  const DEALS = 4;           // en række i billedvisningen
   const THIN_WEEK = 4;       // færre end så mange i ugen: fyld op med de næste
   const NEXT = 8;            // så mange kort bliver det i alt
   // Efterspørgsel: en gruppe med både udsolgte og ledige datoer (fx en ekstrakoncert) er populær.
@@ -1214,18 +1227,20 @@ function pickSections(events, today, taste, newIdSet, now) {
   const demand = new Map(groupRepeats(vis).map((g) => [g.key, g.events]));
   const kidsOk = !!(taste && taste.genres.includes('børn'));
   const pickable = (e) => kidsOk || e.genre !== 'børn';
-  const pick = (xs, max, maxGenre, keep) => {
-    const gs = groupRepeats(xs.filter((e) => pickable(e) && (!keep || keep(e)))).map((g) => {
+  const pick = (xs, max, maxGenre, keep, order) => {
+    let gs = groupRepeats(xs.filter((e) => pickable(e) && (!keep || keep(e)))).map((g) => {
       const all = demand.get(g.key) || g.events;
       const hot = all.some((e) => e.sold_out) && all.some((e) => !e.sold_out);
       return { g, s: Math.max(...g.events.map((e) => sc.get(e))) + (hot ? DEMAND : 0) };
     });
     gs.sort((a, b) => b.s - a.s || (a.g.events[0].date + (a.g.events[0].time || '99')).localeCompare(b.g.events[0].date + (b.g.events[0].time || '99')));
+    gs = gs.map((x) => x.g).filter((g) => !used.has(g.key));
+    if (order) gs = order(gs);
     const out = [], perVenue = {}, perGenre = {};
-    for (const { g } of gs) {
+    for (const g of gs) {
       if (out.length >= max) break;
       const v = lgBase(g.events[0]).toLowerCase(), gn = g.events[0].genre || 'andet';
-      if (used.has(g.key) || (perVenue[v] || 0) >= MAX_PER_VENUE) continue;
+      if ((perVenue[v] || 0) >= MAX_PER_VENUE) continue;
       if (maxGenre && (perGenre[gn] || 0) >= maxGenre) continue;
       perVenue[v] = (perVenue[v] || 0) + 1; perGenre[gn] = (perGenre[gn] || 0) + 1; used.add(g.key); out.push(g);
     }
@@ -1238,7 +1253,10 @@ function pickSections(events, today, taste, newIdSet, now) {
   const dl = vis.filter((e) => e.deal);
   const fr = newIdSet && newIdSet.size ? vis.filter((e) => newIdSet.has(e.id)) : [];
   const tonight = pick(tn, 3, 0, (e) => notStarted(e) && !e.sold_out);
-  const week = pick(wk, 9, MAX_PER_GENRE_WEEK), deals = pick(dl, 5), fresh = fr.length ? pick(fr, 5) : null;
+  const week = pick(wk, 9, MAX_PER_GENRE_WEEK), deals = pick(dl, DEALS, 0, (e) => !e.sold_out, (gs) => daily(gs, today, DEALS)), fresh = fr.length ? pick(fr, 5) : null;
+  // Kan God pris ikke fylde en række (de mindre byer), vises den ikke: ellers står den samme ene koncert der i ugevis.
+  // Koncerterne gives fri igen, så de kan komme med blandt de næste. Mærket God pris har de stadig.
+  if (deals.items.length < DEALS) { for (const g of deals.items) used.delete(g.key); deals.items = []; }
   // Tynd uge (de mindre byer): de næste koncerter i tidsorden, så forsiden altid har noget at kigge på.
   // Ingen score og intet loft pr. spillested: overskriften lover de næste. Er der ingen til hovednavnet, hentes én mere.
   let next = null;
@@ -1277,7 +1295,7 @@ function similar(events, e, today, max) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { ticketLinks, upcoming, weekendRange, matches, parseFavHash, favHash, spotifyUrl, spotifyEmbedUrl, deezerEmbedUrl, facetCounts, filterCount, parsePrefs, dayLabel, parseKHash, kHash, icsText, icsCalendar, icsStamp, parseSeen, newIds, pruneSeen, cphToday, cphClock, samePriceText, priceNote, posterLines, parseTaste, tasteSize, tasteHides, score, artistKey, groupRepeats, markOpenDates, firstOpen, pickSections, similar };
+if (typeof module !== 'undefined') module.exports = { ticketLinks, upcoming, weekendRange, matches, parseFavHash, favHash, spotifyUrl, spotifyEmbedUrl, deezerEmbedUrl, facetCounts, filterCount, parsePrefs, dayLabel, parseKHash, kHash, icsText, icsCalendar, icsStamp, parseSeen, newIds, pruneSeen, cphToday, cphClock, samePriceText, priceNote, posterLines, parseTaste, tasteSize, tasteHides, score, artistKey, groupRepeats, markOpenDates, firstOpen, pickSections, daily, similar };
 
 {
 let D=[
@@ -29042,6 +29060,30 @@ let D=[
 "th": null
 },
 {
+"artist": "X Factor Finale",
+"venue": "Royal Arena",
+"date": "2027-04-09",
+"time": null,
+"price_min": null,
+"price_max": null,
+"price_text": null,
+"genre": "pop",
+"sold_out": false,
+"url": "https://www.royalarena.dk/all-events/x-factor-finale-tickets-ae1731526",
+"id": "8117850911",
+"q": "X Factor Finale",
+"listeners": null,
+"fans": null,
+"pic": null,
+"deal": false,
+"spotify_id": null,
+"deezer_id": null,
+"area": "Amager",
+"seen": "2027-01-01",
+"img": "https://dynamicmedia.livenationinternational.com/c/f/p/a3ab6d36-e0a1-45bf-a351-313a19f1053d.png",
+"th": "https://dynamicmedia.livenationinternational.com/c/f/p/a3ab6d36-e0a1-45bf-a351-313a19f1053d.png?width=800"
+},
+{
 "artist": "Saraste & Brahms",
 "venue": "DR Koncerthuset – Koncertsalen",
 "date": "2027-04-10",
@@ -29729,7 +29771,7 @@ let D=[
 "price_max": 380,
 "price_text": "380 kr. inkl. gebyr",
 "genre": "rock",
-"sold_out": false,
+"sold_out": true,
 "url": "https://www.hotelcecil.dk/datoer/claus-hempler-t900t",
 "id": "ab3a912a79",
 "q": "Claus Hempler",
@@ -44261,7 +44303,7 @@ let D=[
 ]
 }
 ];
-const SNAP="1. januar 2027 kl. 05:10";
+const SNAP="1. januar 2027 kl. 19:32";
 const START="2027-01-01",END="2028-01-01";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -44712,7 +44754,7 @@ function drawHome(P,S,sold){
  // Sjælden og hurtigt væk: vises kun, når der er nogen. Hver dato for sig, for det er den, der er blevet ledig
  const back=P.filter(e=>e.back&&!past(e)).slice(0,8);
  if(back.length)h+=sec('back','Billetter igen','Var udsolgt, men er kommet til salg igen',asTiles()?tiles(back.map(e=>({events:[e]})),best):`<ol class="ev">${back.map(e=>row(e)).join('')}</ol>`,0);
- if(S.deals.items.length)h+=sec('deals','God pris','Kendte navne til lav pris',rows(byWhen(asTiles()?S.deals.items.slice(0,4):S.deals.items)),S.deals.total,'koncerter til god pris');
+ if(S.deals.items.length)h+=sec('deals','God pris','Kendte navne til lav pris',rows(byWhen(S.deals.items)),S.deals.total,'koncerter til god pris');
  if(!h&&!P.length){$('list').innerHTML=emptyHtml();return}
  h+=allLink();
  if(sold)h+=`<button class="udsgl uh" type="button" data-see="sold">${soldTxt(sold)}</button>`;
