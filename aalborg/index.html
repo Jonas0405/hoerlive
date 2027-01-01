@@ -1216,6 +1216,7 @@ function pickSections(events, today, taste, newIdSet, now) {
   const MAX_PER_GENRE_WEEK = 3;
   const STARTED = 30;
   const DEALS = 4;           // en række i billedvisningen
+  const NEW_DEALS = 2;       // så mange af dem går først til koncerter annonceret den sidste uge (som fanen Nyt)
   const THIN_WEEK = 4;       // færre end så mange i ugen: fyld op med de næste
   const NEXT = 8;            // så mange kort bliver det i alt
   // Efterspørgsel: en gruppe med både udsolgte og ledige datoer (fx en ekstrakoncert) er populær.
@@ -1252,8 +1253,13 @@ function pickSections(events, today, taste, newIdSet, now) {
   const wk = vis.filter((e) => e.date > today && e.date <= wEnd);
   const dl = vis.filter((e) => e.deal);
   const fr = newIdSet && newIdSet.size ? vis.filter((e) => newIdSet.has(e.id)) : [];
+  // Nye gode køb har plads hver dag den første uge; er der flere end NEW_DEALS, skiftes de. Resten af rækken er dagens udsnit
+  const dealsToday = (gs) => {
+    const fresh = daily(gs.filter((g) => g.events.some((e) => e.seen && e.seen >= weekAgo(today))), today, NEW_DEALS);
+    return [...fresh.slice(0, NEW_DEALS), ...daily(gs.filter((g) => !fresh.includes(g)), today, DEALS), ...fresh.slice(NEW_DEALS)];
+  };
   const tonight = pick(tn, 3, 0, (e) => notStarted(e) && !e.sold_out);
-  const week = pick(wk, 9, MAX_PER_GENRE_WEEK), deals = pick(dl, DEALS, 0, (e) => !e.sold_out, (gs) => daily(gs, today, DEALS)), fresh = fr.length ? pick(fr, 5) : null;
+  const week = pick(wk, 9, MAX_PER_GENRE_WEEK), deals = pick(dl, DEALS, 0, (e) => !e.sold_out, dealsToday), fresh = fr.length ? pick(fr, 5) : null;
   // Kan God pris ikke fylde en række (de mindre byer), vises den ikke: ellers står den samme ene koncert der i ugevis.
   // Koncerterne gives fri igen, så de kan komme med blandt de næste. Mærket God pris har de stadig.
   if (deals.items.length < DEALS) { for (const g of deals.items) used.delete(g.key); deals.items = []; }
@@ -5315,7 +5321,7 @@ let D=[
 "th": null
 }
 ];
-const SNAP="1. januar 2027 kl. 19:32";
+const SNAP="1. januar 2027 kl. 20:00";
 const START="2027-01-01",END="2028-01-01";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
